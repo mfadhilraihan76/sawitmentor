@@ -97,3 +97,6 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/profile', [\App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile/avatar', [\App\Http\Controllers\ProfileController::class, 'deleteAvatar'])->name('profile.deleteAvatar');
 });
+
+require __DIR__.'/admin.php';
+require __DIR__.'/petani.php';
