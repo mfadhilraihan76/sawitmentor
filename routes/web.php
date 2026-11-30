@@ -35,3 +35,14 @@ Route::middleware(['auth', RoleMiddleware::class . ':admin'])->group(function ()
         }
     }
 });
+// History Soft Delete
+Route::get('/history', [\App\Http\Controllers\HistoryController::class, 'index'])->name('history.index');
+Route::post('/history/restore/{tipe}/{id}', [\App\Http\Controllers\HistoryController::class, 'restore'])->name('history.restore');
+Route::delete('/history/force-delete/{tipe}/{id}', [\App\Http\Controllers\HistoryController::class, 'forceDelete'])->name('history.forceDelete');
+
+// Halaman & Update Profile User
+Route::middleware(['auth'])->group(function () {
+    Route::get('/profile', [\App\Http\Controllers\ProfileController::class, 'index'])->name('profile.index');
+    Route::post('/profile', [\App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile/avatar', [\App\Http\Controllers\ProfileController::class, 'deleteAvatar'])->name('profile.deleteAvatar');
+});

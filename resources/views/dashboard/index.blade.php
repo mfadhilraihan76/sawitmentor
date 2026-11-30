@@ -185,6 +185,7 @@
         <a href="{{ url('/kebun') }}" class="btn btn-quick">Kebun</a>
         <a href="{{ url('/panen') }}" class="btn btn-quick">Panen</a>
         <a href="{{ url('/harga-tbs') }}" class="btn btn-tbs">Harga TBS</a>
+<a href="{{ route('history.index') }}" class="btn btn-tbs">History</a>
     </div>
 </div>
 

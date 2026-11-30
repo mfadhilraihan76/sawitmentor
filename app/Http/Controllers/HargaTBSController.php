@@ -2,71 +2,150 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\HargaTbs;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
 
 class HargaTbsController extends Controller
 {
-    public function index()
+    private function pastikanTabelSiap(): void
     {
-        $harga = HargaTbs::orderByDesc('periode_mulai')->paginate(10);
-        return view('harga_tbs.index', compact('harga'));
+        if (!Schema::hasTable('harga_tbs_records')) {
+            Schema::create('harga_tbs_records', function (Blueprint $table) {
+                $table->id();
+                $table->date('tanggal_berlaku');
+                $table->integer('harga_per_kg');
+                $table->integer('selisih')->default(0);
+                $table->string('kategori_umur', 50)->default('Umur 10 - 20 Tahun (Optimal)');
+                $table->string('keterangan')->nullable();
+                $table->string('status', 30)->default('Aktif');
+                $table->timestamps();
+            });
+
+            DB::table('harga_tbs_records')->insert([
+                [
+                    'tanggal_berlaku' => '2026-11-26',
+                    'harga_per_kg' => 2450,
+                    'selisih' => 50,
+                    'kategori_umur' => 'Umur 10 - 20 Tahun (Optimal)',
+                    'keterangan' => 'Penetapan Disbun Riau & Pabrik Mitra',
+                    'status' => 'Aktif',
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ],
+                [
+                    'tanggal_berlaku' => '2026-11-24',
+                    'harga_per_kg' => 2400,
+                    'selisih' => 30,
+                    'kategori_umur' => 'Umur 10 - 20 Tahun (Optimal)',
+                    'keterangan' => 'Kenaikan harga CPO global',
+                    'status' => 'Riwayat',
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ],
+                [
+                    'tanggal_berlaku' => '2026-11-20',
+                    'harga_per_kg' => 2370,
+                    'selisih' => -20,
+                    'kategori_umur' => 'Umur 10 - 20 Tahun (Optimal)',
+                    'keterangan' => 'Penyesuaian rendemen pabrik',
+                    'status' => 'Riwayat',
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ],
+            ]);
+        }
     }
 
-    public function create()
+    public function index()
     {
-        return view('harga_tbs.create');
+        $this->pastikanTabelSiap();
+
+        $hargas = DB::table('harga_tbs_records')->orderByDesc('tanggal_berlaku')->orderByDesc('id')->get();
+        $aktif = $hargas->where('status', 'Aktif')->first() ?? $hargas->first();
+        $hargaAktif = $aktif ? $aktif->harga_per_kg : 2450;
+        $selisihAktif = $aktif ? $aktif->selisih : 0;
+        $hargaTertinggi = $hargas->max('harga_per_kg') ?? $hargaAktif;
+        $rataRata = $hargas->count() > 0 ? round($hargas->avg('harga_per_kg')) : $hargaAktif;
+
+        return view('harga_tbs.index', compact('hargas', 'aktif', 'hargaAktif', 'selisihAktif', 'hargaTertinggi', 'rataRata'));
     }
 
     public function store(Request $request)
     {
-        $data = $this->validated($request);
-        if ($this->tumpangTindih($data['periode_mulai'], $data['periode_selesai'])) {
-            return back()->withInput()->with('error', 'Periode tumpang tindih dengan harga TBS yang sudah ada.');
-        }
-        HargaTbs::create($data);
-        return redirect()->route('harga-tbs.index')->with('success', 'Harga TBS berhasil ditambahkan.');
-    }
+        $this->pastikanTabelSiap();
 
-    public function edit(HargaTbs $harga_tb)
-    {
-        return view('harga_tbs.edit', ['harga' => $harga_tb]);
-    }
-
-    public function update(Request $request, HargaTbs $harga_tb)
-    {
-        $data = $this->validated($request);
-        if ($this->tumpangTindih($data['periode_mulai'], $data['periode_selesai'], $harga_tb->id)) {
-            return back()->withInput()->with('error', 'Periode tumpang tindih dengan harga TBS yang sudah ada.');
-        }
-        $harga_tb->update($data);
-        return redirect()->route('harga-tbs.index')->with('success', 'Harga TBS berhasil diperbarui.');
-    }
-
-    public function destroy(HargaTbs $harga_tb)
-    {
-        if ($harga_tb->panen()->exists()) {
-            return back()->with('error', 'Harga TBS tidak dapat dihapus karena sudah dipakai data panen.');
-        }
-        $harga_tb->delete();
-        return redirect()->route('harga-tbs.index')->with('success', 'Harga TBS berhasil dihapus.');
-    }
-
-    private function validated(Request $request): array
-    {
-        return $request->validate([
-            'periode_mulai'   => 'required|date',
-            'periode_selesai' => 'required|date|after_or_equal:periode_mulai',
-            'harga_per_kg'    => 'required|numeric|min:1',
+        $request->validate([
+            'tanggal_berlaku' => 'required|date',
+            'harga_per_kg' => 'required|integer|min:100',
+            'kategori_umur' => 'required|string|max:100',
+            'keterangan' => 'nullable|string|max:200',
+            'status' => 'required|string',
         ]);
+
+        $sebelumnya = DB::table('harga_tbs_records')->orderByDesc('tanggal_berlaku')->orderByDesc('id')->first();
+        $selisih = $sebelumnya ? ($request->harga_per_kg - $sebelumnya->harga_per_kg) : 0;
+
+        if ($request->status === 'Aktif') {
+            DB::table('harga_tbs_records')->where('status', 'Aktif')->update(['status' => 'Riwayat']);
+        }
+
+        DB::table('harga_tbs_records')->insert([
+            'tanggal_berlaku' => $request->tanggal_berlaku,
+            'harga_per_kg' => $request->harga_per_kg,
+            'selisih' => $selisih,
+            'kategori_umur' => $request->kategori_umur,
+            'keterangan' => $request->keterangan ?? 'Penetapan harga TBS harian',
+            'status' => $request->status,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return redirect()->route('harga-tbs.index')->with('success', 'Tarif Harga TBS berhasil diperbarui!');
     }
 
-    private function tumpangTindih(string $mulai, string $selesai, ?int $kecuali = null): bool
+    public function update(Request $request, $id)
     {
-        return HargaTbs::query()
-            ->when($kecuali, fn ($q) => $q->where('id', '!=', $kecuali))
-            ->where('periode_mulai', '<=', $selesai)
-            ->where('periode_selesai', '>=', $mulai)
-            ->exists();
+        $this->pastikanTabelSiap();
+
+        if ($request->has('set_active')) {
+            DB::table('harga_tbs_records')->update(['status' => 'Riwayat']);
+            DB::table('harga_tbs_records')->where('id', $id)->update([
+                'status' => 'Aktif',
+                'updated_at' => now(),
+            ]);
+            return back()->with('success', 'Tarif TBS terpilih berhasil dijadikan harga aktif hari ini!');
+        }
+
+        $request->validate([
+            'tanggal_berlaku' => 'required|date',
+            'harga_per_kg' => 'required|integer|min:100',
+            'kategori_umur' => 'required|string|max:100',
+            'keterangan' => 'nullable|string|max:200',
+            'status' => 'required|string',
+        ]);
+
+        if ($request->status === 'Aktif') {
+            DB::table('harga_tbs_records')->where('id', '!=', $id)->update(['status' => 'Riwayat']);
+        }
+
+        DB::table('harga_tbs_records')->where('id', $id)->update([
+            'tanggal_berlaku' => $request->tanggal_berlaku,
+            'harga_per_kg' => $request->harga_per_kg,
+            'kategori_umur' => $request->kategori_umur,
+            'keterangan' => $request->keterangan,
+            'status' => $request->status,
+            'updated_at' => now(),
+        ]);
+
+        return redirect()->route('harga-tbs.index')->with('success', 'Data Harga TBS berhasil diubah!');
+    }
+
+    public function destroy($id)
+    {
+        $this->pastikanTabelSiap();
+        DB::table('harga_tbs_records')->where('id', $id)->delete();
+        return redirect()->route('harga-tbs.index')->with('success', 'Riwayat Harga TBS berhasil dihapus!');
     }
 }

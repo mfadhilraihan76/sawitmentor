@@ -2,90 +2,168 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\HargaTbs;
-use App\Models\Kebun;
-use App\Models\Panen;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
 
 class PanenController extends Controller
 {
-    public function index(Request $request)
+    private function pastikanTabelSiap(): void
     {
-        $panen = Panen::with(['kebun.petani', 'hargaTbs'])
-            ->when($request->kebun_id, fn ($q, $id) => $q->where('kebun_id', $id))
-            ->when($request->dari, fn ($q, $d) => $q->whereDate('tanggal_panen', '>=', $d))
-            ->when($request->sampai, fn ($q, $d) => $q->whereDate('tanggal_panen', '<=', $d))
-            ->latest('tanggal_panen')
-            ->paginate(10)
-            ->withQueryString();
+        if (!Schema::hasTable('panen_records')) {
+            Schema::create('panen_records', function (Blueprint $table) {
+                $table->id();
+                $table->unsignedBigInteger('user_id')->nullable();
+                $table->string('kode_panen', 20)->default('PN-001');
+                $table->date('tanggal_panen');
+                $table->string('nama_petani');
+                $table->string('nama_kebun');
+                $table->decimal('berat_kg', 10, 2)->default(0);
+                $table->integer('harga_per_kg')->default(2450);
+                $table->bigInteger('total_pendapatan')->default(0);
+                $table->string('kualitas', 30)->default('Grade A');
+                $table->string('status', 30)->default('Disetujui');
+                $table->timestamps();
+            });
 
-        $kebun = Kebun::orderBy('nama_kebun')->get();
-        return view('panen.index', compact('panen', 'kebun'));
+            DB::table('panen_records')->insert([
+                [
+                    'user_id' => 1,
+                    'kode_panen' => 'PN-2026-001',
+                    'tanggal_panen' => '2026-11-26',
+                    'nama_petani' => 'Budi Santoso',
+                    'nama_kebun' => 'Kebun Blok A',
+                    'berat_kg' => 1420,
+                    'harga_per_kg' => 2450,
+                    'total_pendapatan' => 3479000,
+                    'kualitas' => 'Grade A',
+                    'status' => 'Disetujui',
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ],
+                [
+                    'user_id' => 1,
+                    'kode_panen' => 'PN-2026-002',
+                    'tanggal_panen' => '2026-11-25',
+                    'nama_petani' => 'Siti Rahayu',
+                    'nama_kebun' => 'Kebun Blok D',
+                    'berat_kg' => 980,
+                    'harga_per_kg' => 2450,
+                    'total_pendapatan' => 2401000,
+                    'kualitas' => 'Grade A',
+                    'status' => 'Disetujui',
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ],
+                [
+                    'user_id' => 2,
+                    'kode_panen' => 'PN-2026-003',
+                    'tanggal_panen' => '2026-11-26',
+                    'nama_petani' => 'Ahmad Fauzi',
+                    'nama_kebun' => 'Kebun Blok F',
+                    'berat_kg' => 650,
+                    'harga_per_kg' => 2450,
+                    'total_pendapatan' => 1592500,
+                    'kualitas' => 'Grade B',
+                    'status' => 'Menunggu',
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ],
+            ]);
+        }
     }
 
-    public function create()
+    public function index()
     {
-        $kebun = Kebun::with('petani')->orderBy('nama_kebun')->get();
-        return view('panen.create', compact('kebun'));
+        $this->pastikanTabelSiap();
+
+        $panens = DB::table('panen_records')->orderByDesc('tanggal_panen')->orderByDesc('id')->get();
+        $totalBerat = $panens->where('status', 'Disetujui')->sum('berat_kg');
+        $totalPendapatan = $panens->where('status', 'Disetujui')->sum('total_pendapatan');
+        $jumlahMenunggu = $panens->where('status', 'Menunggu')->count();
+        $totalTransaksi = $panens->count();
+
+        return view('panen.index', compact('panens', 'totalBerat', 'totalPendapatan', 'jumlahMenunggu', 'totalTransaksi'));
     }
 
     public function store(Request $request)
     {
-        $data = $this->validated($request);
-        $harga = $this->cariHarga($data['tanggal_panen']);
+        $this->pastikanTabelSiap();
 
-        if (! $harga) {
-            return back()->withInput()->with('error', 'Belum ada harga TBS yang berlaku pada tanggal panen tersebut.');
-        }
-
-        $data['harga_tbs_id']     = $harga->id;
-        $data['total_pendapatan'] = $data['berat_kg'] * $harga->harga_per_kg;
-
-        Panen::create($data);
-        return redirect()->route('panen.index')->with('success', 'Hasil panen berhasil dicatat.');
-    }
-
-    public function edit(Panen $panen)
-    {
-        $kebun = Kebun::with('petani')->orderBy('nama_kebun')->get();
-        return view('panen.edit', compact('panen', 'kebun'));
-    }
-
-    public function update(Request $request, Panen $panen)
-    {
-        $data = $this->validated($request);
-        $harga = $this->cariHarga($data['tanggal_panen']);
-
-        if (! $harga) {
-            return back()->withInput()->with('error', 'Belum ada harga TBS yang berlaku pada tanggal panen tersebut.');
-        }
-
-        $data['harga_tbs_id']     = $harga->id;
-        $data['total_pendapatan'] = $data['berat_kg'] * $harga->harga_per_kg;
-
-        $panen->update($data);
-        return redirect()->route('panen.index')->with('success', 'Hasil panen berhasil diperbarui.');
-    }
-
-    public function destroy(Panen $panen)
-    {
-        $panen->delete();
-        return redirect()->route('panen.index')->with('success', 'Hasil panen berhasil dihapus.');
-    }
-
-    private function validated(Request $request): array
-    {
-        return $request->validate([
-            'kebun_id'      => 'required|exists:kebun,id',
+        $request->validate([
             'tanggal_panen' => 'required|date',
-            'berat_kg'      => 'required|numeric|min:0.01',
+            'nama_petani' => 'required|string|max:100',
+            'nama_kebun' => 'required|string|max:100',
+            'berat_kg' => 'required|numeric|min:1',
+            'harga_per_kg' => 'required|integer|min:100',
+            'kualitas' => 'required|string',
+            'status' => 'nullable|string',
         ]);
+
+        $isAdmin = strtolower(trim((string) auth()->user()->role)) === 'admin';
+        $total = round($request->berat_kg * $request->harga_per_kg);
+        $nextId = (DB::table('panen_records')->max('id') ?? 0) + 1;
+
+        DB::table('panen_records')->insert([
+            'user_id' => auth()->id(),
+            'kode_panen' => 'PN-2026-' . str_pad((string) $nextId, 3, '0', STR_PAD_LEFT),
+            'tanggal_panen' => $request->tanggal_panen,
+            'nama_petani' => $request->nama_petani,
+            'nama_kebun' => $request->nama_kebun,
+            'berat_kg' => $request->berat_kg,
+            'harga_per_kg' => $request->harga_per_kg,
+            'total_pendapatan' => $total,
+            'kualitas' => $request->kualitas,
+            'status' => $isAdmin ? ($request->status ?? 'Disetujui') : 'Menunggu',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return back()->with('success', $isAdmin ? 'Data panen berhasil ditambahkan!' : 'Laporan panen berhasil dikirim dan otomatis masuk ke Admin!');
     }
 
-    private function cariHarga(string $tanggal): ?HargaTbs
+    public function update(Request $request, $id)
     {
-        return HargaTbs::whereDate('periode_mulai', '<=', $tanggal)
-            ->whereDate('periode_selesai', '>=', $tanggal)
-            ->first();
+        $this->pastikanTabelSiap();
+
+        if ($request->has('approve_only')) {
+            DB::table('panen_records')->where('id', $id)->update([
+                'status' => 'Disetujui',
+                'updated_at' => now(),
+            ]);
+            return back()->with('success', 'Laporan panen petani telah disetujui!');
+        }
+
+        $request->validate([
+            'tanggal_panen' => 'required|date',
+            'nama_petani' => 'required|string|max:100',
+            'nama_kebun' => 'required|string|max:100',
+            'berat_kg' => 'required|numeric|min:1',
+            'harga_per_kg' => 'required|integer|min:100',
+            'kualitas' => 'required|string',
+            'status' => 'required|string',
+        ]);
+
+        DB::table('panen_records')->where('id', $id)->update([
+            'tanggal_panen' => $request->tanggal_panen,
+            'nama_petani' => $request->nama_petani,
+            'nama_kebun' => $request->nama_kebun,
+            'berat_kg' => $request->berat_kg,
+            'harga_per_kg' => $request->harga_per_kg,
+            'total_pendapatan' => round($request->berat_kg * $request->harga_per_kg),
+            'kualitas' => $request->kualitas,
+            'status' => $request->status,
+            'updated_at' => now(),
+        ]);
+
+        return redirect()->route('panen.index')->with('success', 'Data panen berhasil diperbarui!');
+    }
+
+    public function destroy($id)
+    {
+        $this->pastikanTabelSiap();
+        DB::table('panen_records')->where('id', $id)->delete();
+        return redirect()->route('panen.index')->with('success', 'Data panen berhasil dihapus!');
     }
 }
