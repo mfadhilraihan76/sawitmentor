@@ -147,31 +147,30 @@
 </head>
 <body>
     @php
-        use Illuminate\Support\Facades\DB;
-        use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Schema;
 
-        $dbTotalBerat = Schema::hasTable('panen_records')
-            ? DB::table('panen_records')->where('status', 'Disetujui')->sum('berat_kg')
+        $dbTotalBerat = \Schema::hasTable('panen_records')
+            ? \DB::table('panen_records')->where('status', 'Disetujui')->sum('berat_kg')
             : ($totalPanen ?? 0);
 
-        $dbTotalPendapatan = Schema::hasTable('panen_records')
-            ? DB::table('panen_records')->where('status', 'Disetujui')->sum('total_pendapatan')
+        $dbTotalPendapatan = \Schema::hasTable('panen_records')
+            ? \DB::table('panen_records')->where('status', 'Disetujui')->sum('total_pendapatan')
             : ($totalPendapatan ?? 0);
 
-        $dbJumlahKebun = Schema::hasTable('kebun_blocks')
-            ? DB::table('kebun_blocks')->count()
+        $dbJumlahKebun = \Schema::hasTable('kebun_blocks')
+            ? \DB::table('kebun_blocks')->count()
             : ($jumlahKebun ?? 0);
 
-        $dbJumlahPetani = Schema::hasTable('users')
-            ? DB::table('users')->where('role', '!=', 'admin')->count()
+        $dbJumlahPetani = \Schema::hasTable('users')
+            ? \DB::table('users')->where('role', '!=', 'admin')->count()
             : ($jumlahPetani ?? 0);
 
-        $dbHargaTbs = Schema::hasTable('harga_tbs_records')
-            ? (DB::table('harga_tbs_records')->where('status', 'Aktif')->value('harga_per_kg') ?? 2450)
+        $dbHargaTbs = \Schema::hasTable('harga_tbs_records')
+            ? (\DB::table('harga_tbs_records')->where('status', 'Aktif')->value('harga_per_kg') ?? 2450)
             : ($hargaTbs ?? 2450);
 
-        $dbAktivitas = Schema::hasTable('panen_records')
-            ? DB::table('panen_records')->orderByDesc('tanggal_panen')->orderByDesc('id')->limit(5)->get()
+        $dbAktivitas = \Schema::hasTable('panen_records')
+            ? \DB::table('panen_records')->orderByDesc('tanggal_panen')->orderByDesc('id')->limit(5)->get()
             : collect();
     @endphp
 
@@ -191,16 +190,16 @@
 
         <div class="menu-label">DATA MASTER</div>
 
-        <a href="/petani" class="nav-link-custom">
+        <a href="{{ route('admin.petani.index') }}" class="nav-link-custom">
             <i class="bi bi-person"></i> Petani
         </a>
-        <a href="/kebun" class="nav-link-custom">
+        <a href="{{ route('admin.kebun.index') }}" class="nav-link-custom">
             <i class="bi bi-diagram-3"></i> Kebun
         </a>
-        <a href="/panen" class="nav-link-custom">
+        <a href="{{ route('admin.panen.index') }}" class="nav-link-custom">
             <i class="bi bi-basket"></i> Panen
         </a>
-                <a href="/harga-tbs" class="nav-link-custom">
+                <a href="{{ route('admin.harga-tbs.index') }}" class="nav-link-custom">
             <i class="bi bi-cash-coin"></i> Harga TBS
         </a>
 <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1);">
@@ -261,7 +260,7 @@
                 <div style="font-size:11px; font-weight:800; color:#7dd3fc; letter-spacing:0.06em; margin-bottom:6px;">PENCATATAN PANEN REAL-TIME</div>
                 <h2 style="font-size:22px; font-weight:800; margin:0 0 6px;">Catat Hasil Panen TBS Hari Ini</h2>
                 <p style="font-size:13px; color:#cbd5e1; margin:0 0 16px; max-width:520px;">Input berat timbangan tandan buah segar dari setiap blok kebun petani untuk menghitung akumulasi produksi dan pendapatan secara otomatis.</p>
-                <a href="/panen" class="btn-cyan">+ Tambah Data Panen <i class="bi bi-arrow-right"></i></a>
+                <a href="{{ route('admin.panen.index') }}" class="btn-cyan">+ Tambah Data Panen <i class="bi bi-arrow-right"></i></a>
             </div>
             <div class="glass-summary">
                 <div style="font-size:11px; font-weight:700; color:#7dd3fc; letter-spacing:0.05em;">RINGKASAN PANEN</div>
@@ -356,7 +355,7 @@
                         <div style="font-size:34px; font-weight:800; line-height:1.15; margin:4px 0;">Rp{{ number_format($dbHargaTbs, 0, ',', '.') }}</div>
                         <div style="font-size:12px; color:#94a3b8;">per kilogram tandan buah segar</div>
                     </div>
-                    <a href="/harga-tbs" class="btn-white-full mt-4">Update Harga TBS <i class="bi bi-arrow-right ms-1"></i></a>
+                    <a href="{{ route('admin.harga-tbs.index') }}" class="btn-white-full mt-4">Update Harga TBS <i class="bi bi-arrow-right ms-1"></i></a>
                 </div>
             </div>
         </div>
@@ -408,3 +407,6 @@
     </div>
 </body>
 </html>
+
+
+

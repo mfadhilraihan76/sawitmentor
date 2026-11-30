@@ -1,7 +1,6 @@
-<<<<<<< HEAD
 <ul class="navbar-nav me-auto gap-lg-1">
     <li class="nav-item">
-        <a class="nav-link {{ request()->routeIs('petani.dashboard') ? 'active' : '' }}" href="{{ route('petani.dashboard') }}"><span class="ic ic-hijau"><i class="bi bi-speedometer2"></i></span>Dashboard saya</a>
+        <a class="nav-link {{ request()->routeIs('petani.dashboard') ? 'active' : '' }}" href="{{ route('petani.dashboard') }}"><span class="ic ic-hijau"><i class="bi bi-speedometer2"></i></span>Dashboard</a>
     </li>
 
     <li class="nav-item dropdown">
@@ -32,12 +31,6 @@
         <a class="nav-link {{ request()->routeIs('petani.notifikasi') ? 'active' : '' }}" href="{{ route('petani.notifikasi') }}"><span class="ic ic-merah"><i class="bi bi-bell-fill"></i></span>Notifikasi</a>
     </li>
     <li class="nav-item">
-        <a class="nav-link {{ request()->routeIs('petani.laporan') ? 'active' : '' }}" href="{{ route('petani.laporan') }}"><span class="ic ic-cyan"><i class="bi bi-file-earmark-bar-graph-fill"></i></span>Laporan saya</a>
+        <a class="nav-link {{ request()->routeIs('petani.laporan') ? 'active' : '' }}" href="{{ route('petani.laporan') }}"><span class="ic ic-cyan"><i class="bi bi-file-earmark-bar-graph-fill"></i></span>Laporan</a>
     </li>
 </ul>
-=======
-<a class="nav-link {{ request()->routeIs('petani.dashboard') ? '' : '' }}" href="{{ route('profile.index') }}"><i class="bx bx-user-circle"></i> Profile saya</a>
-                <a class="nav-link {{ request()->routeIs('petani.dashboard') ? 'active' : '' }}" href="{{ route('petani.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard saya</a>
-<a class="nav-link {{ request()->routeIs('petani.kebun') ? 'active' : '' }}" href="{{ route('petani.kebun') }}"><i class="bi bi-flower1"></i> Kebun dan riwayat</a>
-<a class="nav-link {{ request()->routeIs('petani.laporan') ? 'active' : '' }}" href="{{ route('petani.laporan') }}"><i class="bi bi-file-earmark-text"></i> Laporan saya</a>
->>>>>>> origin/bagian-admin

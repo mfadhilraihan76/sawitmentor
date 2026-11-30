@@ -1,5 +1,5 @@
 @extends('layouts.sawit_top')
-@section('title', 'Laporan Saya')
+@section('title', 'Laporan')
 @section('warna', '#1f8f4e')
 
 @section('menu')
@@ -8,7 +8,7 @@
 
 @section('content')
 <div class="kartu p-4 mb-4 no-print">
-    <h4 class="mb-3">Laporan Saya</h4>
+    <h4 class="mb-3">Laporan</h4>
     <form method="GET" action="{{ route('petani.laporan') }}" class="row g-2 align-items-end">
         <div class="col-md-3">
             <label class="form-label">Dari tanggal</label>

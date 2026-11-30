@@ -9,6 +9,7 @@ use Illuminate\Database\Schema\Blueprint;
 
 class HargaTbsController extends Controller
 {
+
     private function pastikanTabelSiap(): void
     {
         if (!Schema::hasTable('harga_tbs_records')) {
@@ -69,7 +70,7 @@ class HargaTbsController extends Controller
         $hargaTertinggi = $hargas->max('harga_per_kg') ?? $hargaAktif;
         $rataRata = $hargas->count() > 0 ? round($hargas->avg('harga_per_kg')) : $hargaAktif;
 
-        return view('harga_tbs.index', compact('hargas', 'aktif', 'hargaAktif', 'selisihAktif', 'hargaTertinggi', 'rataRata'));
+        return view('admin.harga_tbs.index', compact('hargas', 'aktif', 'hargaAktif', 'selisihAktif', 'hargaTertinggi', 'rataRata'));
     }
 
     public function store(Request $request)
@@ -102,7 +103,7 @@ class HargaTbsController extends Controller
             'updated_at' => now(),
         ]);
 
-        return redirect()->route('harga-tbs.index')->with('success', 'Tarif Harga TBS berhasil diperbarui!');
+        return redirect()->route('admin.harga-tbs.index')->with('success', 'Tarif Harga TBS berhasil diperbarui!');
     }
 
     public function update(Request $request, $id)
@@ -139,13 +140,32 @@ class HargaTbsController extends Controller
             'updated_at' => now(),
         ]);
 
-        return redirect()->route('harga-tbs.index')->with('success', 'Data Harga TBS berhasil diubah!');
+        return redirect()->route('admin.harga-tbs.index')->with('success', 'Data Harga TBS berhasil diubah!');
     }
 
     public function destroy($id)
     {
         $this->pastikanTabelSiap();
         DB::table('harga_tbs_records')->where('id', $id)->delete();
-        return redirect()->route('harga-tbs.index')->with('success', 'Riwayat Harga TBS berhasil dihapus!');
+        return redirect()->route('admin.harga-tbs.index')->with('success', 'Riwayat Harga TBS berhasil dihapus!');
+    }
+
+    public function create()
+    {
+        if (\View::exists('admin.harga_tbs.create')) {
+            return view('admin.harga_tbs.create');
+        }
+        return redirect()->route('admin.harga-tbs.index');
+    }
+
+    public function edit($id)
+    {
+        if (\View::exists('admin.harga_tbs.edit')) {
+            $item = \Schema::hasTable('harga_tbs_records')
+                ? \DB::table('harga_tbs_records')->where('id', $id)->first()
+                : null;
+            return view('admin.harga_tbs.edit', compact('item'));
+        }
+        return redirect()->route('admin.harga-tbs.index');
     }
 }

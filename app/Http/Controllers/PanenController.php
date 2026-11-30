@@ -84,7 +84,7 @@ class PanenController extends Controller
         $jumlahMenunggu = $panens->where('status', 'Menunggu')->count();
         $totalTransaksi = $panens->count();
 
-        return view('panen.index', compact('panens', 'totalBerat', 'totalPendapatan', 'jumlahMenunggu', 'totalTransaksi'));
+        return view('admin.panen.index', compact('panens', 'totalBerat', 'totalPendapatan', 'jumlahMenunggu', 'totalTransaksi'));
     }
 
     public function store(Request $request)
@@ -157,13 +157,22 @@ class PanenController extends Controller
             'updated_at' => now(),
         ]);
 
-        return redirect()->route('panen.index')->with('success', 'Data panen berhasil diperbarui!');
+        return redirect()->route('admin.panen.index')->with('success', 'Data panen berhasil diperbarui!');
     }
 
     public function destroy($id)
     {
         $this->pastikanTabelSiap();
         DB::table('panen_records')->where('id', $id)->delete();
-        return redirect()->route('panen.index')->with('success', 'Data panen berhasil dihapus!');
+        return redirect()->route('admin.panen.index')->with('success', 'Data panen berhasil dihapus!');
+    }
+
+    public function show($id)
+    {
+        $panen = \Schema::hasTable('panen_records')
+            ? \DB::table('panen_records')->where('id', $id)->first()
+            : \App\Models\Panen::findOrFail($id);
+        abort_if(!$panen, 404);
+        return view('admin.panen.index', compact('panen'));
     }
 }

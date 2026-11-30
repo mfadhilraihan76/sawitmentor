@@ -98,7 +98,7 @@
             <ul class="navbar-nav mx-lg-auto gap-lg-1">
                 <li class="nav-item">
                     <a class="nav-chip {{ $on('petani.dashboard') }}" href="{{ route('petani.dashboard') }}">
-                        <span class="chip-ic" style="--c:#1f8f4e"><i class="bi bi-speedometer2"></i></span> Dashboard saya
+                        <span class="chip-ic" style="--c:#1f8f4e"><i class="bi bi-speedometer2"></i></span> Dashboard
                     </a>
                 </li>
 
@@ -137,7 +137,7 @@
 
                 <li class="nav-item">
                     <a class="nav-chip {{ $on('petani.laporan*') }}" href="{{ route('petani.laporan') }}">
-                        <span class="chip-ic" style="--c:#0d9bb5"><i class="bi bi-file-earmark-text"></i></span> Laporan saya
+                        <span class="chip-ic" style="--c:#0d9bb5"><i class="bi bi-file-earmark-text"></i></span> Laporan
                     </a>
                 </li>
             </ul>

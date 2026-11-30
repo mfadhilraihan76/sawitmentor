@@ -1,12 +1,12 @@
 @extends('layouts.sawit_top')
 @use('App\Support\Fmt')
-@section('title', 'Laporan saya')
+@section('title', 'Laporan')
 
 @section('content')
 @include('petani._panel-style')
 <div class="page-head">
     <div>
-        <h1>Laporan saya</h1>
+        <h1>Laporan</h1>
         <p>Buat laporan per periode berisi ringkasan panen dan keuangan, lalu cetak kapan saja.</p>
     </div>
     <a href="{{ route('petani.laporan.create') }}" class="btn btn-sawit"><i class="bi bi-plus-lg"></i> Buat laporan</a>

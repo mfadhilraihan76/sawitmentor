@@ -1,0 +1,58 @@
+﻿<!-- BANNER-SLIDER -->
+<style>
+.bs-banner{position:relative !important;overflow:hidden !important;min-height:460px !important;display:flex !important;align-items:center !important;background:#14532d !important;border-radius:24px !important}
+.bs-banner > *{position:relative;z-index:3}
+.bs-banner h1,.bs-banner h2,.bs-banner h3,.bs-banner h4{font-size:clamp(2.2rem,4.5vw,3.6rem) !important;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.bs-banner,.bs-banner *{text-shadow:0 1px 10px rgba(0,0,0,.45)}
+.bs-slides,.bs-overlay{position:absolute !important;inset:0;z-index:0 !important}
+.bs-slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transform:scale(1);transition:opacity 1.4s ease,transform 7s ease}
+.bs-slide.aktif{opacity:1;transform:scale(1.08)}
+.bs-overlay{z-index:1 !important;background:linear-gradient(90deg,rgba(20,83,45,.85) 0%,rgba(34,140,60,.45) 55%,rgba(20,83,45,.25) 100%)}
+.bs-dots{position:absolute !important;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;z-index:5 !important}
+.bs-dots button{width:10px;height:10px;border-radius:999px;border:0;padding:0;cursor:pointer;background:rgba(255,255,255,.55);transition:all .3s}
+.bs-dots button.aktif{width:30px;background:#fff}
+</style>
+<script>
+(function () {
+  var BASE = "{{ asset('images/slider') }}", JUMLAH = 4, INTERVAL = 5000;
+  function textEl(t) {
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) {
+      if (n.parentElement && n.parentElement.closest('.bs-banner')) { if (n.nodeValue.indexOf(t) !== -1) return n.parentElement; continue; }
+      if (n.nodeValue.indexOf(t) !== -1) return n.parentElement;
+    }
+    return null;
+  }
+  function init() {
+    if (document.querySelector('.bs-slides')) return;
+    var a = textEl('Pantau perkembangan kebun'), b = textEl('Waktu setempat');
+    if (!a) { console.warn('[slider] teks banner tidak ditemukan'); return; }
+    var banner = a.parentElement;
+    if (b) { while (banner && !banner.contains(b)) banner = banner.parentElement; }
+    else { banner = a.parentElement.parentElement; }
+    if (!banner || banner === document.body) { console.warn('[slider] banner tidak ditemukan'); return; }
+    console.log('[slider] banner ditemukan', banner);
+    banner.classList.add('bs-banner');
+    banner.style.backgroundImage = 'none';
+    var wrap = document.createElement('div'); wrap.className = 'bs-slides';
+    var dots = document.createElement('div'); dots.className = 'bs-dots';
+    var ov = document.createElement('div'); ov.className = 'bs-overlay';
+    var slides = [], btns = [], idx = 0, timer;
+    for (var i = 1; i <= JUMLAH; i++) {
+      var s = document.createElement('div'); s.className = 'bs-slide';
+      s.style.backgroundImage = "url('" + BASE + "/slide" + i + ".jpg')";
+      wrap.appendChild(s); slides.push(s);
+      var d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', 'Slide ' + i);
+      (function (k) { d.onclick = function () { tampil(k); mulai(); }; })(i - 1);
+      dots.appendChild(d); btns.push(d);
+    }
+    banner.insertBefore(ov, banner.firstChild);
+    banner.insertBefore(wrap, banner.firstChild);
+    banner.appendChild(dots);
+    function tampil(k) { idx = k; slides.forEach(function (x, j) { x.classList.toggle('aktif', j === k); }); btns.forEach(function (x, j) { x.classList.toggle('aktif', j === k); }); }
+    function mulai() { clearInterval(timer); timer = setInterval(function () { tampil((idx + 1) % JUMLAH); }, INTERVAL); }
+    tampil(0); mulai();
+  }
+  if (document.readyState === 'complete') init(); else window.addEventListener('load', init);
+})();
+</script>

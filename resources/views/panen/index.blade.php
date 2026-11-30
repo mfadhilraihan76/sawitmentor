@@ -1,69 +1,9 @@
-<<<<<<< HEAD
-@extends('layouts.petani-panel')
-@section('title', 'Data Panen')
-@section('content')
-<div class="container py-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-        <div>
-            <h4 class="mb-0">Data Panen</h4>
-            <small class="text-muted">Riwayat hasil panen dan pendapatan.</small>
-        </div>
-        <a href="{{ route('panen.create') }}" class="btn btn-success"><i class="bi bi-plus-lg"></i> Catat Panen</a>
-    </div>
-    @include('partials.flash')
-    <form method="GET" action="{{ route('panen.index') }}" class="row g-2 mb-3 align-items-end">
-        <div class="col-md-3">
-            <label class="form-label small mb-1">Kebun</label>
-            <select name="kebun_id" class="form-select">
-                <option value="">Semua kebun</option>
-                @foreach ($kebun as $k)
-                    <option value="{{ $k->id }}" @selected(request('kebun_id') == $k->id)>{{ $k->nama_kebun }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="col-md-2"><label class="form-label small mb-1">Dari</label><input type="date" name="dari" value="{{ request('dari') }}" class="form-control"></div>
-        <div class="col-md-2"><label class="form-label small mb-1">Sampai</label><input type="date" name="sampai" value="{{ request('sampai') }}" class="form-control"></div>
-        <div class="col-md-3 d-flex gap-2">
-            <button class="btn btn-dark">Filter</button>
-            <a href="{{ route('panen.index') }}" class="btn btn-outline-secondary">Reset</a>
-        </div>
-    </form>
-    <div class="card shadow-sm"><div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light"><tr><th>Tanggal</th><th>Petani</th><th>Kebun</th><th class="text-end">Berat (kg)</th><th class="text-end">Harga/kg</th><th class="text-end">Pendapatan</th><th class="text-center">Aksi</th></tr></thead>
-            <tbody>
-            @forelse ($panen as $p)
-                <tr>
-                    <td>{{ $p->tanggal_panen->format('d/m/Y') }}</td>
-                    <td>{{ $p->kebun->petani->nama ?? '-' }}</td>
-                    <td>{{ $p->kebun->nama_kebun ?? '-' }}</td>
-                    <td class="text-end">{{ number_format($p->berat_kg, 0, ',', '.') }}</td>
-                    <td class="text-end">Rp{{ number_format($p->hargaTbs->harga_per_kg ?? 0, 0, ',', '.') }}</td>
-                    <td class="text-end fw-semibold">Rp{{ number_format($p->total_pendapatan, 0, ',', '.') }}</td>
-                    <td class="text-center">
-                        <a href="{{ route('panen.edit', $p) }}" class="btn btn-sm btn-outline-primary">Edit</a>
-                        <form action="{{ route('panen.destroy', $p) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin hapus data panen ini?')">
-                            @csrf @method('DELETE')
-                            <button class="btn btn-sm btn-outline-danger">Hapus</button>
-                        </form>
-                    </td>
-                </tr>
-            @empty
-                <tr><td colspan="7" class="text-center text-muted py-4">Belum ada data panen.</td></tr>
-            @endforelse
-            </tbody>
-        </table>
-    </div></div>
-    <div class="mt-3">{{ $panen->links() }}</div>
-</div>
-@endsection
-=======
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Master Panen - SawitMentor</title>
+    <title>Dashboard Admin - SawitMentor</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -78,21 +18,17 @@
         * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
         body { margin: 0; background-color: var(--page-bg); color: #0f172a; overflow-x: hidden; }
 
+        /* Sidebar */
         .sidebar {
             width: 245px; min-height: 100vh; background: var(--sidebar-bg);
             position: fixed; top: 0; left: 0; padding: 20px 16px;
             display: flex; flex-direction: column; z-index: 1000;
         }
         .brand-box {
-            background: #ffffff; border-radius: 14px; padding: 12px 16px;
-            display: flex; align-items: center; gap: 10px; margin-bottom: 26px;
+            background: #ffffff; border-radius: 14px; padding: 10px 12px;
+            display: flex; align-items: center; justify-content: center; margin-bottom: 26px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
         }
-        .brand-icon {
-            width: 32px; height: 32px; border-radius: 8px; background: #e0f2fe; color: #0284c7;
-            display: flex; align-items: center; justify-content: center; font-size: 18px;
-        }
-        .brand-text { font-weight: 800; font-size: 17px; color: #091e36; letter-spacing: -0.3px; }
         .menu-label {
             font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #38bdf8;
             text-transform: uppercase; margin: 18px 12px 10px;
@@ -108,8 +44,8 @@
             box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
         }
 
-        .main-wrapper { margin-left: 245px; padding: 20px 28px 40px; }
-        .main-wrapper { padding-top: 0 !important; }
+        /* Main Wrapper & Sticky Topbar */
+        .main-wrapper { margin-left: 245px; padding: 0 28px 40px; }
         .topbar {
             display: flex; justify-content: space-between; align-items: center;
             background: #ffffff; border-bottom: 1px solid #e2e8f0;
@@ -123,9 +59,8 @@
         }
         .user-area { display: flex; align-items: center; gap: 10px; }
         .user-pill {
-            background: #ffffff; padding: 6px 14px 6px 8px; border-radius: 999px;
+            background: #f8fafc; border: 1px solid #e2e8f0; padding: 5px 14px 5px 8px; border-radius: 999px;
             display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #1e293b;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
         }
         .avatar-circle {
             width: 28px; height: 28px; border-radius: 50%; background: #e0f2fe; color: #0284c7;
@@ -137,109 +72,162 @@
         }
         .btn-logout:hover { background: #fee2e2; color: #dc2626; border-color: #fecaca; }
 
-        .hero-card {
+        /* Title Header Card */
+        .welcome-card {
             background: linear-gradient(120deg, #ffffff 0%, #f0f9ff 65%, #e0f2fe 100%);
-            border-radius: 20px; padding: 26px 30px; border: 1px solid #e2e8f0;
+            border-radius: 20px; padding: 24px 28px; border: 1px solid #e2e8f0;
             display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
-            gap: 16px; margin-bottom: 22px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03);
+            gap: 16px; margin-bottom: 20px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03);
         }
-        .hero-tag {
+        .exec-tag {
             display: inline-flex; align-items: center; gap: 6px; background: #e0f2fe; color: #0284c7;
-            font-size: 11px; font-weight: 800; padding: 5px 12px; border-radius: 999px; margin-bottom: 10px;
+            font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
         }
-        .hero-title { font-size: 26px; font-weight: 800; color: #091e36; margin: 0 0 6px; letter-spacing: -0.5px; }
-        .hero-desc { font-size: 13.5px; color: #64748b; margin: 0; max-width: 540px; line-height: 1.5; }
-        .btn-ekspor {
-            background: #ffffff; border: 1px solid #cbd5e1; color: #1e293b;
-            font-weight: 700; font-size: 13px; padding: 10px 18px; border-radius: 12px;
-            display: inline-flex; align-items: center; gap: 8px;
+        .date-box {
+            background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px;
+            padding: 10px 16px; text-align: right;
         }
-        .btn-tambah {
-            background: #0284c7; border: none; color: #ffffff; font-weight: 700; font-size: 13px;
-            padding: 10px 20px; border-radius: 12px; display: inline-flex; align-items: center; gap: 8px;
-            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
-        }
-        .btn-tambah:hover { background: #0369a1; color: #fff; }
 
+        /* Navy Action Banner */
+        .action-banner {
+            background: linear-gradient(125deg, #07192d 0%, #0c356a 65%, #0284c7 100%);
+            border-radius: 20px; padding: 26px 30px; color: #ffffff;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+            gap: 20px; margin-bottom: 22px; box-shadow: 0 10px 26px rgba(7, 25, 45, 0.14);
+        }
+        .btn-cyan {
+            background: #38bdf8; color: #07192d; font-weight: 800; font-size: 13px;
+            padding: 10px 20px; border-radius: 12px; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 8px; border: none;
+        }
+        .btn-cyan:hover { background: #7dd3fc; color: #07192d; }
+        .glass-summary {
+            background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 16px; padding: 16px 22px; min-width: 240px;
+        }
+
+        /* Stat Cards */
         .stat-card {
             background: #ffffff; border-radius: 18px; padding: 18px 20px; border: 1px solid #e2e8f0;
-            display: flex; align-items: center; gap: 16px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.02);
+            display: flex; align-items: center; gap: 15px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.02);
         }
         .stat-icon {
-            width: 48px; height: 48px; border-radius: 14px;
-            display: flex; align-items: center; justify-content: center; font-size: 21px; flex-shrink: 0;
+            width: 46px; height: 46px; border-radius: 13px;
+            display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
         }
         .stat-label { font-size: 12px; color: #64748b; font-weight: 600; margin-bottom: 2px; }
-        .stat-val { font-size: 20px; font-weight: 800; color: #091e36; line-height: 1.2; }
+        .stat-val { font-size: 21px; font-weight: 800; color: #091e36; line-height: 1.2; }
 
-        .filter-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin: 22px 0; }
-        .search-box {
-            background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;
-            padding: 9px 16px; display: flex; align-items: center; gap: 10px; width: 340px; max-width: 100%;
-        }
-        .search-box input { border: none; outline: none; width: 100%; font-size: 13.5px; color: #1e293b; }
-        .filter-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .pill-btn {
-            background: #ffffff; border: 1px solid #e2e8f0; color: #475569; font-size: 13px;
-            font-weight: 700; padding: 8px 16px; border-radius: 10px; cursor: pointer; transition: 0.2s;
-        }
-        .pill-btn.active { background: var(--navy-dark); color: #ffffff; border-color: var(--navy-dark); }
-
-        .table-card {
+        /* Chart & Tarif Cards */
+        .panel-card {
             background: #ffffff; border-radius: 20px; padding: 22px 24px; border: 1px solid #e2e8f0;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.02);
+            height: 100%; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.02);
         }
+        .tarif-card {
+            background: linear-gradient(155deg, #07192d 0%, #0f2e54 100%);
+            border-radius: 20px; padding: 24px; color: #ffffff; height: 100%;
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .btn-white-full {
+            background: #ffffff; color: #07192d; font-weight: 800; font-size: 13px;
+            padding: 11px 16px; border-radius: 12px; text-align: center; text-decoration: none;
+            display: block; transition: 0.2s;
+        }
+        .btn-white-full:hover { background: #e0f2fe; color: #07192d; }
+
+        /* Table */
         .table thead th {
-            background: #f8fafc; color: #64748b; font-size: 11.5px; font-weight: 700;
-            text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #e2e8f0; padding: 13px 14px;
+            background: #f8fafc; color: #64748b; font-size: 11px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #e2e8f0; padding: 12px 14px;
         }
-        .table tbody td { padding: 14px; vertical-align: middle; font-size: 13.5px; border-bottom: 1px solid #f1f5f9; }
-        .badge-ok { background: #dcfce7; color: #15803d; font-size: 11px; font-weight: 700; padding: 5px 11px; border-radius: 999px; }
-        .badge-wait { background: #fef3c7; color: #b45309; font-size: 11px; font-weight: 700; padding: 5px 11px; border-radius: 999px; }
-        .badge-reject { background: #fee2e2; color: #dc2626; font-size: 11px; font-weight: 700; padding: 5px 11px; border-radius: 999px; }
-        .btn-icon-sm {
-            width: 34px; height: 34px; border-radius: 9px; border: 1px solid #e2e8f0;
-            background: #ffffff; color: #475569; display: inline-flex; align-items: center; justify-content: center;
-        }
-        .btn-icon-sm:hover { background: #f1f5f9; color: #0284c7; }
+        .table tbody td { padding: 13px 14px; vertical-align: middle; font-size: 13.5px; border-bottom: 1px solid #f1f5f9; }
+        .badge-ok { background: #dcfce7; color: #15803d; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+        .badge-wait { background: #fef3c7; color: #b45309; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
     </style>
 </head>
 <body>
+    @php
+use Illuminate\Support\Facades\Schema;
 
+        $dbTotalBerat = \Schema::hasTable('panen_records')
+            ? \DB::table('panen_records')->where('status', 'Disetujui')->sum('berat_kg')
+            : ($totalPanen ?? 0);
+
+        $dbTotalPendapatan = \Schema::hasTable('panen_records')
+            ? \DB::table('panen_records')->where('status', 'Disetujui')->sum('total_pendapatan')
+            : ($totalPendapatan ?? 0);
+
+        $dbJumlahKebun = \Schema::hasTable('kebun_blocks')
+            ? \DB::table('kebun_blocks')->count()
+            : ($jumlahKebun ?? 0);
+
+        $dbJumlahPetani = \Schema::hasTable('users')
+            ? \DB::table('users')->where('role', '!=', 'admin')->count()
+            : ($jumlahPetani ?? 0);
+
+        $dbHargaTbs = \Schema::hasTable('harga_tbs_records')
+            ? (\DB::table('harga_tbs_records')->where('status', 'Aktif')->value('harga_per_kg') ?? 2450)
+            : ($hargaTbs ?? 2450);
+
+        $dbAktivitas = \Schema::hasTable('panen_records')
+            ? \DB::table('panen_records')->orderByDesc('tanggal_panen')->orderByDesc('id')->limit(5)->get()
+            : collect();
+    @endphp
+
+    <!-- SIDEBAR -->
     <aside class="sidebar">
-        <div class="brand-box" style="padding: 10px 12px; justify-content: center;">
-            <img src="{{ asset('images/logo-sawitmentor.png') }}" alt="SawitMentor" style="max-width: 100%; height: 38px; object-fit: contain;">
+        <div class="brand-box">
+            @if(file_exists(public_path('images/logo-sawitmentor.png')))
+                <img src="{{ asset('images/logo-sawitmentor.png') }}" alt="SawitMentor" style="max-width: 100%; height: 38px; object-fit: contain;">
+            @else
+                <span style="font-weight:800; font-size:17px; color:#091e36;"><i class="bi bi-tree-fill text-primary me-1"></i> SawitMentor</span>
+            @endif
         </div>
 
-        
-                <a href="{{ route('admin.dashboard') }}" class="nav-link-custom">
-            <i class="bi bi-house-door"></i> Dashboard
+        <a href="{{ route('admin.dashboard') }}" class="nav-link-custom ">
+            <i class="bi bi-house-door-fill"></i> Dashboard
         </a>
 
         <div class="menu-label">DATA MASTER</div>
 
-        <a href="/petani" class="nav-link-custom">
+        <a href="{{ route('admin.petani.index') }}" class=" nav-link-custom">
             <i class="bi bi-person"></i> Petani
         </a>
-        <a href="/kebun" class="nav-link-custom">
+        <a href="{{ route('admin.kebun.index') }}" class="nav-link-custom">
             <i class="bi bi-diagram-3"></i> Kebun
         </a>
-        <a href="/panen" class="nav-link-custom active">
-            <i class="bi bi-basket-fill"></i> Panen
+        <a href="{{ route('admin.panen.index') }}" class="active nav-link-custom">
+            <i class="bi bi-basket"></i> Panen
         </a>
-        <a href="/harga-tbs" class="nav-link-custom">
+                <a href="{{ route('admin.harga-tbs.index') }}" class="nav-link-custom">
             <i class="bi bi-cash-coin"></i> Harga TBS
         </a>
-<a href="{{ route('history.index') }}" class="nav-link-custom">
-            <i class="bi bi-cash-coin"></i> History
-        </a>
+<div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1);">
+            <div style="background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 12px; display: flex; align-items: center; gap: 11px;">
+                <div style="width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, #38bdf8, #0284c7); color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; flex-shrink: 0;">
+                    {{ strtoupper(substr(auth()->user()->name ?? 'L', 0, 1)) }}
+                </div>
+                <div style="overflow: hidden; flex: 1;">
+                    <div style="color: #ffffff; font-weight: 700; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        {{ auth()->user()->name ?? 'liska' }}
+                    </div>
+                    <div style="color: #38bdf8; font-size: 11px; font-weight: 600;">
+                        <i class="bi bi-patch-check-fill me-1"></i>Administrator
+                    </div>
+                </div>
+            </div>
+        </div>
     </aside>
 
+    <!-- MAIN CONTENT -->
     <div class="main-wrapper">
+        <!-- Sticky Topbar -->
         <div class="topbar">
             <span class="role-badge">ADMIN</span>
-            </a>
-                    <a href="{{ route('profile.index') }}" class="text-decoration-none bg-white border rounded-pill px-3 py-1 d-inline-flex align-items-center gap-2 shadow-sm" title="Edit Profil">@if(Auth::user()->avatar)<img src="{{ asset('storage/' . Auth::user()->avatar) }}" class="rounded-circle object-fit-cover" style="width:26px;height:26px;">@else<span class="d-inline-flex align-items-center justify-content-center rounded-circle fw-bold" style="width:26px;height:26px;background:#e0f2fe;color:#0284c7;font-size:0.78rem;">{{ strtoupper(substr(Auth::user()->name, 0, 1)) }}</span>@endif<span class="fw-medium text-dark" style="font-size:0.875rem;">{{ Auth::user()->name }}</span></a></a>
+            <div class="user-area">
+                <div class="user-pill">
+                    <div class="avatar-circle">{{ strtoupper(substr(auth()->user()->name ?? 'L', 0, 1)) }}</div>
+                    <span>{{ auth()->user()->name ?? 'liska' }}</span>
                 </div>
                 <form action="{{ route('logout') }}" method="POST" class="m-0">
                     @csrf
@@ -250,391 +238,356 @@
             </div>
         </div>
 
-        @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show rounded-4 border-0 shadow-sm mb-3" role="alert">
-                <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
+        <!-- Welcome Header Card -->
+        <div class="welcome-card">
+            
+<style>
+    .sm-card { background:#ffffff !important; border-radius:16px !important; padding:28px !important; box-shadow:0 4px 20px rgba(15,23,42,.06) !important; border:1px solid #e2e8f0 !important; width:100% !important; box-sizing:border-box !important; font-family:'Inter',system-ui,-apple-system,sans-serif !important; }
+    .sm-header { display:flex !important; justify-content:space-between !important; align-items:center !important; flex-wrap:wrap !important; gap:16px !important; margin-bottom:24px !important; }
+    .sm-title { font-size:24px !important; font-weight:700 !important; color:#0f172a !important; margin:0 0 4px 0 !important; line-height:1.2 !important; }
+    .sm-sub { font-size:13.5px !important; color:#64748b !important; margin:0 !important; }
+    .sm-actions { display:flex !important; gap:10px !important; flex-wrap:wrap !important; align-items:center !important; }
+    .btn-sm-green { background:#15803d !important; color:#ffffff !important; padding:10px 18px !important; border-radius:8px !important; font-weight:600 !important; font-size:13.5px !important; text-decoration:none !important; display:inline-flex !important; align-items:center !important; gap:6px !important; border:none !important; cursor:pointer !important; box-shadow:0 1px 2px rgba(0,0,0,.05) !important; }
+    .btn-sm-green:hover { background:#166534 !important; color:#ffffff !important; }
+.btn-sm-blue:hover { background:#0369a1 !important; color:#ffffff !important; }
+    .sm-filter { display:grid !important; grid-template-columns:2.2fr 1.1fr 1.2fr auto !important; gap:14px !important; align-items:end !important; margin-bottom:22px !important; }
+    @media(max-width:900px){ .sm-filter { grid-template-columns:1fr !important; } }
+    .sm-filter label { display:block !important; font-size:12.5px !important; font-weight:600 !important; color:#334155 !important; margin-bottom:6px !important; }
+    .sm-input, .sm-select { width:100% !important; height:42px !important; padding:0 14px !important; border:1px solid #cbd5e1 !important; border-radius:8px !important; font-size:13.5px !important; color:#1e293b !important; background:#ffffff !important; box-sizing:border-box !important; outline:none !important; }
+    .sm-input:focus, .sm-select:focus { border-color:#0284c7 !important; box-shadow:0 0 0 3px rgba(2,132,199,.12) !important; }
+    .btn-sm-dark { height:42px !important; padding:0 22px !important; background:#1e293b !important; color:#ffffff !important; border:none !important; border-radius:8px !important; font-weight:600 !important; font-size:13.5px !important; cursor:pointer !important; }
+    .btn-sm-dark:hover { background:#0f172a !important; }
+    .sm-table-wrap { overflow-x:auto !important; border:1px solid #e2e8f0 !important; border-radius:10px !important; background:#ffffff !important; }
+    .sm-table { width:100% !important; border-collapse:collapse !important; font-size:13.5px !important; text-align:left !important; margin:0 !important; }
+    .sm-table th { background:#f8fafc !important; color:#334155 !important; font-weight:700 !important; padding:13px 16px !important; border-bottom:1px solid #e2e8f0 !important; white-space:nowrap !important; }
+    .sm-table td { padding:13px 16px !important; border-bottom:1px solid #f1f5f9 !important; color:#1e293b !important; vertical-align:middle !important; }
+    .sm-table tr:last-child td { border-bottom:none !important; }
+    .sm-table tr:hover td { background:#f8fafc !important; }
+    .sm-user { display:flex !important; align-items:center !important; gap:10px !important; font-weight:600 !important; color:#0f172a !important; }
+    .sm-avatar { width:34px !important; height:34px !important; border-radius:50% !important; background:#e0f2fe !important; color:#0369a1 !important; display:inline-flex !important; align-items:center !important; justify-content:center !important; font-weight:700 !important; font-size:13px !important; overflow:hidden !important; flex-shrink:0 !important; }
+    .sm-avatar img { width:100% !important; height:100% !important; object-fit:cover !important; }
+    .badge-aktif { display:inline-block !important; background:#dcfce7 !important; color:#15803d !important; padding:4px 12px !important; border-radius:999px !important; font-size:12px !important; font-weight:600 !important; }
+    .badge-nonaktif { display:inline-block !important; background:#fee2e2 !important; color:#b91c1c !important; padding:4px 12px !important; border-radius:999px !important; font-size:12px !important; font-weight:600 !important; }
+    .badge-pending { display:inline-block !important; background:#fef3c7 !important; color:#b45309 !important; padding:4px 12px !important; border-radius:999px !important; font-size:12px !important; font-weight:600 !important; }
+    .act-group { display:flex !important; gap:6px !important; justify-content:center !important; align-items:center !important; }
+    .act-detail { display:inline-block !important; border:1px solid #93c5fd !important; background:#eff6ff !important; color:#1d4ed8 !important; padding:5px 11px !important; border-radius:6px !important; font-size:12px !important; font-weight:600 !important; text-decoration:none !important; }
+    .act-detail:hover { background:#dbeafe !important; }
+    .act-edit { display:inline-block !important; border:1px solid #fde047 !important; background:#fefce8 !important; color:#a16207 !important; padding:5px 11px !important; border-radius:6px !important; font-size:12px !important; font-weight:600 !important; text-decoration:none !important; }
+    .act-edit:hover { background:#fef9c3 !important; }
+    .act-hapus { display:inline-block !important; border:1px solid #fca5a5 !important; background:#fef2f2 !important; color:#b91c1c !important; padding:5px 11px !important; border-radius:6px !important; font-size:12px !important; font-weight:600 !important; cursor:pointer !important; }
+    .act-hapus:hover { background:#fee2e2 !important; }
+    .sm-footer { display:flex !important; justify-content:space-between !important; align-items:center !important; flex-wrap:wrap !important; gap:12px !important; margin-top:18px !important; font-size:13px !important; color:#64748b !important; }
+</style>
 
-        <div class="hero-card">
-            <div>
-                <div class="hero-tag"><i class="bi bi-basket"></i> REKAPITULASI HASIL PANEN TBS</div>
-                <h1 class="hero-title">Data Master Panen</h1>
-                <p class="hero-desc">Catat timbangan tandan buah segar (TBS), verifikasi laporan setor panen dari petani, dan pantau kalkulasi pendapatan otomatis.</p>
-            </div>
-            <div class="d-flex gap-2">
-                <button type="button" class="btn-ekspor" onclick="window.print()">
-                    <i class="bi bi-download"></i> Ekspor
-                </button>
-                <button type="button" class="btn-tambah" data-bs-toggle="modal" data-bs-target="#modalTambahPanen">
-                    <i class="bi bi-plus-lg"></i> Catat Panen
-                </button>
-            </div>
-        </div>
+@php
+    $kebunTable = \Schema::hasTable('kebun_blocks') ? 'kebun_blocks' : (\Schema::hasTable('kebun') ? 'kebun' : null);
+    $kebunList = $kebunTable ? \DB::table($kebunTable)->orderBy('id')->get() : collect();
+    $petaniRows = \Schema::hasTable('petani') ? \DB::table('petani')->orderBy('id')->get()->keyBy('id') : collect();
 
-        <div class="row g-3">
-            <div class="col-md-3 col-sm-6">
-                <div class="stat-card">
-                    <div class="stat-icon" style="background:#e0f2fe; color:#0284c7;"><i class="bi bi-box-seam"></i></div>
-                    <div>
-                        <div class="stat-label">Total Berat Panen</div>
-                        <div class="stat-val">{{ number_format($totalBerat, 0, ',', '.') }} kg</div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3 col-sm-6">
-                <div class="stat-card">
-                    <div class="stat-icon" style="background:#dcfce7; color:#16a34a;"><i class="bi bi-wallet2"></i></div>
-                    <div>
-                        <div class="stat-label">Total Pendapatan TBS</div>
-                        <div class="stat-val">Rp{{ number_format($totalPendapatan, 0, ',', '.') }}</div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3 col-sm-6">
-                <div class="stat-card">
-                    <div class="stat-icon" style="background:#fef3c7; color:#d97706;"><i class="bi bi-hourglass-split"></i></div>
-                    <div>
-                        <div class="stat-label">Menunggu Verifikasi</div>
-                        <div class="stat-val">{{ $jumlahMenunggu }} Laporan</div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3 col-sm-6">
-                <div class="stat-card">
-                    <div class="stat-icon" style="background:#ede9fe; color:#4f46e5;"><i class="bi bi-receipt"></i></div>
-                    <div>
-                        <div class="stat-label">Total Transaksi</div>
-                        <div class="stat-val">{{ $totalTransaksi }}</div>
-                    </div>
-                </div>
-            </div>
-        </div>
+    $panenTable = \Schema::hasTable('panen_records') ? 'panen_records' : (\Schema::hasTable('panen') ? 'panen' : null);
+    $totalPanenKg = $panenTable ? (float) \DB::table($panenTable)->sum('berat_kg') : 0;
+    $estimasiMingguIni = $totalPanenKg > 0 ? $totalPanenKg : 8500;
 
-        <div class="filter-bar">
-            <div class="search-box">
-                <i class="bi bi-search text-muted"></i>
-                <input type="text" id="searchPanen" placeholder="Cari kode, nama petani, atau blok kebun..." onkeyup="filterPanen()">
-            </div>
-            <div class="filter-pills">
-                <button class="pill-btn active" onclick="setFilterPanen('all', this)">Semua</button>
-                <button class="pill-btn" onclick="setFilterPanen('Disetujui', this)">Disetujui</button>
-                <button class="pill-btn" onclick="setFilterPanen('Menunggu', this)">Menunggu Verifikasi</button>
-            </div>
-        </div>
-
-        <div class="table-card">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold m-0" style="font-size:16px;">Riwayat Setoran & Timbangan Panen</h5>
-                <span class="text-muted" style="font-size:12px;">Otomatis terhubung dengan laporan petani</span>
-            </div>
-            <div class="table-responsive">
-                <table class="table align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th>Kode & Tanggal</th>
-                            <th>Petani & Blok Kebun</th>
-                            <th>Berat (kg)</th>
-                            <th>Harga TBS</th>
-                            <th>Total Pendapatan</th>
-                            <th>Kualitas</th>
-                            <th>Status</th>
-                            <th class="text-end">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($panens as $p)
-                            <tr class="panen-row" data-status="{{ $p->status }}" data-search="{{ strtolower($p->kode_panen . ' ' . $p->nama_petani . ' ' . $p->nama_kebun) }}">
-                                <td>
-                                    <div class="fw-bold text-dark">{{ $p->kode_panen }}</div>
-                                    <small class="text-muted">{{ \Carbon\Carbon::parse($p->tanggal_panen)->format('d M Y') }}</small>
-                                </td>
-                                <td>
-                                    <div class="fw-bold">{{ $p->nama_petani }}</div>
-                                    <small class="text-primary fw-semibold">{{ $p->nama_kebun }}</small>
-                                </td>
-                                <td class="fw-bold">{{ number_format($p->berat_kg, 0, ',', '.') }} kg</td>
-                                <td>Rp{{ number_format($p->harga_per_kg, 0, ',', '.') }}</td>
-                                <td class="fw-bold text-success">Rp{{ number_format($p->total_pendapatan, 0, ',', '.') }}</td>
-                                <td><span class="badge bg-light text-dark border">{{ $p->kualitas }}</span></td>
-                                <td>
-                                    @if($p->status === 'Disetujui')
-                                        <span class="badge-ok">Disetujui</span>
-                                    @elseif($p->status === 'Menunggu')
-                                        <span class="badge-wait">Menunggu</span>
-                                    @else
-                                        <span class="badge-reject">{{ $p->status }}</span>
-                                    @endif
-                                </td>
-                                <td class="text-end">
-                                    <div class="d-inline-flex gap-1">
-                                        @if($p->status === 'Menunggu')
-                                            <form action="{{ route('panen.update', $p->id) }}" method="POST" class="m-0">
-                                                @csrf
-                                                @method('PUT')
-                                                <input type="hidden" name="approve_only" value="1">
-                                                <button type="submit" class="btn btn-sm btn-success rounded-3 fw-bold px-2" title="Setujui Laporan Petani">
-                                                    <i class="bi bi-check-lg"></i> Setujui
-                                                </button>
-                                            </form>
-                                        @endif
-                                        <button type="button" class="btn-icon-sm" title="Edit"
-                                            onclick="bukaEditPanen({{ $p->id }}, '{{ $p->tanggal_panen }}', '{{ addslashes($p->nama_petani) }}', '{{ addslashes($p->nama_kebun) }}', '{{ $p->berat_kg }}', '{{ $p->harga_per_kg }}', '{{ $p->kualitas }}', '{{ $p->status }}')">
-                                            <i class="bi bi-pencil"></i>
-                                        </button>
-                                        <form action="{{ route('panen.destroy', $p->id) }}" method="POST" onsubmit="return confirm('Hapus data panen {{ $p->kode_panen }}?')" class="m-0">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn-icon-sm text-danger" title="Hapus">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="8" class="text-center py-4 text-muted">Belum ada catatan panen.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal Catat Panen -->
-    <div class="modal fade" id="modalTambahPanen" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <form action="{{ route('panen.store') }}" method="POST" class="modal-content border-0 rounded-4 p-2">
-                @csrf
-                <div class="modal-header border-0">
-                    <h5 class="modal-title fw-bold">Catat Data Panen TBS</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Tanggal Panen</label>
-                        <input type="date" name="tanggal_panen" value="{{ date('Y-m-d') }}" class="form-control rounded-3" required>
-                    </div>
-                    <div class="row g-2 mb-3">
-                        <div class="col-6">
-                            <label class="form-label fw-semibold">Nama Petani</label>
-                            <input type="text" name="nama_petani" class="form-control rounded-3" placeholder="Budi Santoso" required>
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label fw-semibold">Blok Kebun</label>
-                            <input type="text" name="nama_kebun" class="form-control rounded-3" placeholder="Kebun Blok A" required>
-                        </div>
-                    </div>
-                    <div class="row g-2 mb-3">
-                        <div class="col-6">
-                            <label class="form-label fw-semibold">Berat TBS (kg)</label>
-                            <input type="number" step="0.1" name="berat_kg" class="form-control rounded-3" placeholder="1200" required>
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label fw-semibold">Harga TBS / kg (Rp)</label>
-                            <input type="number" name="harga_per_kg" value="2450" class="form-control rounded-3" required>
-                        </div>
-                    </div>
-                    <div class="row g-2">
-                        <div class="col-6">
-                            <label class="form-label fw-semibold">Kualitas Buah</label>
-                            <select name="kualitas" class="form-select rounded-3">
-                                <option value="Grade A">Grade A (Optimal)</option>
-                                <option value="Grade B">Grade B (Standar)</option>
-                                <option value="Grade C">Grade C (Restan)</option>
-                            </select>
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label fw-semibold">Status</label>
-                            <select name="status" class="form-select rounded-3">
-                                <option value="Disetujui">Disetujui</option>
-                                <option value="Menunggu">Menunggu</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer border-0">
-                    <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary rounded-3">Simpan Panen</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal Edit Panen -->
-    <div class="modal fade" id="modalEditPanen" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <form id="formEditPanen" method="POST" class="modal-content border-0 rounded-4 p-2">
-                @csrf
-                @method('PUT')
-                <div class="modal-header border-0">
-                    <h5 class="modal-title fw-bold">Edit Data Panen</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Tanggal Panen</label>
-                        <input type="date" id="editTglPanen" name="tanggal_panen" class="form-control rounded-3" required>
-                    </div>
-                    <div class="row g-2 mb-3">
-                        <div class="col-6">
-                            <label class="form-label fw-semibold">Nama Petani</label>
-                            <input type="text" id="editPetaniPanen" name="nama_petani" class="form-control rounded-3" required>
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label fw-semibold">Blok Kebun</label>
-                            <input type="text" id="editKebunPanen" name="nama_kebun" class="form-control rounded-3" required>
-                        </div>
-                    </div>
-                    <div class="row g-2 mb-3">
-                        <div class="col-6">
-                            <label class="form-label fw-semibold">Berat TBS (kg)</label>
-                            <input type="number" step="0.1" id="editBeratPanen" name="berat_kg" class="form-control rounded-3" required>
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label fw-semibold">Harga TBS / kg (Rp)</label>
-                            <input type="number" id="editHargaPanen" name="harga_per_kg" class="form-control rounded-3" required>
-                        </div>
-                    </div>
-                    <div class="row g-2">
-                        <div class="col-6">
-                            <label class="form-label fw-semibold">Kualitas Buah</label>
-                            <select id="editKualitasPanen" name="kualitas" class="form-select rounded-3">
-                                <option value="Grade A">Grade A (Optimal)</option>
-                                <option value="Grade B">Grade B (Standar)</option>
-                                <option value="Grade C">Grade C (Restan)</option>
-                            </select>
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label fw-semibold">Status</label>
-                            <select id="editStatusPanen" name="status" class="form-select rounded-3">
-                                <option value="Disetujui">Disetujui</option>
-                                <option value="Menunggu">Menunggu</option>
-                                <option value="Ditolak">Ditolak</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer border-0">
-                    <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary rounded-3">Update Panen</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        let statusPanenFilter = 'all';
-        function setFilterPanen(status, btn) {
-            statusPanenFilter = status;
-            document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            filterPanen();
+    $aiRows = collect();
+    if ($petaniRows->isNotEmpty()) {
+        foreach ($petaniRows as $p) {
+            $kodeLahan = $p->kode_petani ?? ('SM-' . str_pad($p->id, 3, '0', STR_PAD_LEFT));
+            $stRaw = strtolower((string) ($p->status ?? 'aktif'));
+            $isAktif = !str_contains($stRaw, 'non') && !str_contains($stRaw, 'tidak') && $stRaw !== 'pending';
+            $aiRows->push((object)[
+                'id'     => $p->id,
+                'kode'   => $kodeLahan,
+                'nama'   => $p->nama,
+                'foto'   => $p->foto ?? null,
+                'status' => $isAktif ? 'Aktif' : 'Perlu Tinjauan',
+                'aktif'  => $isAktif,
+            ]);
         }
-        function filterPanen() {
-            const q = document.getElementById('searchPanen').value.toLowerCase();
-            document.querySelectorAll('.panen-row').forEach(row => {
-                const matchStatus = statusPanenFilter === 'all' || row.dataset.status === statusPanenFilter;
-                const matchText = row.dataset.search.includes(q);
-                row.style.display = (matchStatus && matchText) ? '' : 'none';
-            });
-        }
-        function bukaEditPanen(id, tgl, petani, kebun, berat, harga, kualitas, status) {
-            document.getElementById('formEditPanen').action = '/panen/' + id;
-            document.getElementById('editTglPanen').value = tgl;
-            document.getElementById('editPetaniPanen').value = petani;
-            document.getElementById('editKebunPanen').value = kebun;
-            document.getElementById('editBeratPanen').value = berat;
-            document.getElementById('editHargaPanen').value = harga;
-            document.getElementById('editKualitasPanen').value = kualitas;
-            document.getElementById('editStatusPanen').value = status;
-            new bootstrap.Modal(document.getElementById('modalEditPanen')).show();
-        }
-    </script>
-<script id="sawit-exact-layout">
-document.addEventListener("DOMContentLoaded", function() {
-    if (window.innerWidth < 992) return;
-
-    // Cari elemen sidebar kiri gelap (berisi logo SawitMentor / menu Data Master)
-    const sidebar = Array.from(document.querySelectorAll('aside, nav, div')).find(el => {
-        const r = el.getBoundingClientRect();
-        const bg = window.getComputedStyle(el).backgroundColor;
-        return r.left <= 5 && r.width >= 180 && r.width <= 320 && r.height >= window.innerHeight * 0.75
-               && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'rgb(255, 255, 255)';
-    });
-
-    if (!sidebar) return;
-
-    // Pastikan sidebar fixed di kiri dengan lebar pasti 250px
-    const sbWidth = Math.round(sidebar.getBoundingClientRect().width) || 250;
-    sidebar.style.setProperty('position', 'fixed', 'important');
-    sidebar.style.setProperty('top', '0', 'important');
-    sidebar.style.setProperty('left', '0', 'important');
-    sidebar.style.setProperty('bottom', '0', 'important');
-    sidebar.style.setProperty('width', sbWidth + 'px', 'important');
-    sidebar.style.setProperty('z-index', '1030', 'important');
-
-    // Dorong body / wrapper utama agar seluruh area konten dimulai tepat di kanan sidebar
-    document.body.style.setProperty('padding-left', sbWidth + 'px', 'important');
-    document.body.style.setProperty('overflow-x', 'hidden', 'important');
-
-    // Jika ada elemen di dalam body yang tetap memakai margin-left negatif atau width 100vw, normalkan
-    Array.from(document.body.children).forEach(child => {
-        if (child === sidebar || child.tagName === 'SCRIPT' || child.tagName === 'STYLE') return;
-        const cr = child.getBoundingClientRect();
-        if (cr.left < sbWidth - 2) {
-            child.style.setProperty('margin-left', '0px', 'important');
-            child.style.setProperty('width', '100%', 'important');
-        }
-        child.style.setProperty('padding-left', '24px', 'important');
-        child.style.setProperty('padding-right', '24px', 'important');
-    });
-});
-</script>
-<script id="sawit-topbar-fix">
-document.addEventListener("DOMContentLoaded", function() {
-    const profilePill = document.querySelector('a[title="Edit Profil"]');
-    const logoutEl = Array.from(document.querySelectorAll('form[action*="logout"], a[href*="logout"], button'))
-        .find(el => el.textContent.trim().includes('Logout'));
-    const adminBadge = Array.from(document.querySelectorAll('span, div, small'))
-        .find(el => el.children.length === 0 && el.textContent.trim() === 'ADMIN');
-
-    if (logoutEl && profilePill) {
-        // Ambil form pembungkus jika Logout berupa button di dalam <form>
-        const logoutNode = logoutEl.closest('form') || logoutEl;
-
-        // Cari baris header atas tempat ADMIN berada
-        const topRow = adminBadge ? adminBadge.parentElement : logoutNode.parentElement;
-        if (topRow) {
-            topRow.style.setProperty('display', 'flex', 'important');
-            topRow.style.setProperty('align-items', 'center', 'important');
-            topRow.style.setProperty('justify-content', 'space-between', 'important');
-            topRow.style.setProperty('width', '100%', 'important');
-            topRow.style.setProperty('margin-bottom', '16px', 'important');
-
-            if (adminBadge) {
-                adminBadge.style.setProperty('margin-left', '0px', 'important');
-            }
-
-            // Satukan pill profil & tombol Logout dalam satu wadah di pojok kanan atas
-            const rightBox = document.createElement('div');
-            rightBox.style.setProperty('display', 'inline-flex', 'important');
-            rightBox.style.setProperty('align-items', 'center', 'important');
-            rightBox.style.setProperty('gap', '10px', 'important');
-            rightBox.style.setProperty('margin-left', 'auto', 'important');
-
-            logoutNode.style.setProperty('margin', '0', 'important');
-            rightBox.appendChild(profilePill);
-            rightBox.appendChild(logoutNode);
-            topRow.appendChild(rightBox);
-        }
+    } else {
+        $aiRows = collect([
+            (object)['id' => 1, 'kode' => 'SM-001', 'nama' => 'Iiska', 'foto' => null, 'status' => 'Aktif', 'aktif' => true],
+            (object)['id' => 2, 'kode' => 'SM-002', 'nama' => 'Budi Santoso', 'foto' => null, 'status' => 'Aktif', 'aktif' => true],
+            (object)['id' => 3, 'kode' => 'SM-003', 'nama' => 'Siti Aminah', 'foto' => null, 'status' => 'Perlu Tinjauan', 'aktif' => false],
+        ]);
     }
-});
+
+    $rekomList = collect();
+    if ($kebunList->count() >= 2) {
+        $k1 = $kebunList->values()->get(0);
+        $k2 = $kebunList->values()->get(1);
+        $p1 = (!empty($k1->petani_id) && $petaniRows->has($k1->petani_id)) ? $petaniRows->get($k1->petani_id)->nama : 'Siti Aminah';
+        $p2 = (!empty($k2->petani_id) && $petaniRows->has($k2->petani_id)) ? $petaniRows->get($k2->petani_id)->nama : 'Budi Santoso';
+        $b1 = $k1->nama_kebun ?? $k1->nama ?? 'Kebun Blok B';
+        $b2 = $k2->nama_kebun ?? $k2->nama ?? 'Kebun Blok D';
+
+        $rekomList->push((object)[
+            'border' => '#16a34a',
+            'title'  => "$b1 ($p1):",
+            'desc'   => 'Estimasi Kematangan Buah Tinggi - Jadwalkan Panen',
+            'url'    => route('admin.kebun.show', $k1->id),
+        ]);
+        $rekomList->push((object)[
+            'border' => '#eab308',
+            'title'  => "$b2 ($p2):",
+            'desc'   => 'Deteksi Defisiensi Nutrisi Ringan - Rekomendasi Pemupukan',
+            'url'    => route('admin.kebun.show', $k2->id),
+        ]);
+    } else {
+        $rekomList = collect([
+            (object)[
+                'border' => '#16a34a',
+                'title'  => 'Kebun Blok B (Siti Aminah):',
+                'desc'   => 'Estimasi Kematangan Buah Tinggi - Jadwalkan Panen',
+                'url'    => route('admin.kebun.index'),
+            ],
+            (object)[
+                'border' => '#eab308',
+                'title'  => 'Kebun Blok D (Budi Santoso):',
+                'desc'   => 'Deteksi Defisiensi Nutrisi Ringan - Rekomendasi Pemupukan',
+                'url'    => route('admin.kebun.index'),
+            ],
+        ]);
+    }
+@endphp
+
+<style>
+    .ai-wrap { width:100% !important; box-sizing:border-box !important; font-family:'Inter',system-ui,-apple-system,sans-serif !important; color:#0f172a !important; }
+    .ai-head { display:flex !important; justify-content:space-between !important; align-items:center !important; flex-wrap:wrap !important; gap:12px !important; margin-bottom:20px !important; }
+    .ai-title { font-size:25px !important; font-weight:800 !important; color:#0f172a !important; margin:0 0 4px 0 !important; letter-spacing:-0.02em !important; }
+    .ai-sub { font-size:13.5px !important; color:#475569 !important; margin:0 !important; }
+    .ai-btn-catat { background:#15803d !important; color:#ffffff !important; padding:9px 16px !important; border-radius:9px !important; font-size:13px !important; font-weight:600 !important; text-decoration:none !important; display:inline-flex !important; align-items:center !important; gap:6px !important; box-shadow:0 2px 8px rgba(21,128,61,0.22) !important; }
+    .ai-btn-catat:hover { background:#166534 !important; color:#ffffff !important; }
+
+    .ai-kpi-grid { display:grid !important; grid-template-columns:repeat(3, 1fr) !important; gap:16px !important; margin-bottom:20px !important; }
+    @media (max-width: 960px) { .ai-kpi-grid { grid-template-columns:1fr !important; } }
+    .ai-kpi-card { background:#ffffff !important; border:1px solid #e2e8f0 !important; border-radius:14px !important; padding:18px 20px !important; box-shadow:0 2px 10px rgba(15,23,42,0.04) !important; display:flex !important; align-items:center !important; gap:16px !important; }
+    .ai-kpi-icon { width:48px !important; height:48px !important; border-radius:12px !important; display:flex !important; align-items:center !important; justify-content:center !important; flex-shrink:0 !important; }
+    .ai-kpi-icon.blue  { background:#e0f2fe !important; color:#0284c7 !important; }
+    .ai-kpi-icon.green { background:#dcfce7 !important; color:#16a34a !important; }
+    .ai-kpi-icon.amber { background:#fef3c7 !important; color:#d97706 !important; }
+    .ai-kpi-label { font-size:12.5px !important; font-weight:600 !important; color:#475569 !important; margin-bottom:4px !important; }
+    .ai-kpi-val-row { display:flex !important; align-items:center !important; gap:8px !important; flex-wrap:wrap !important; }
+    .ai-kpi-num { font-size:22px !important; font-weight:800 !important; color:#0f172a !important; line-height:1.15 !important; }
+    .ai-kpi-note { font-size:13px !important; font-weight:500 !important; color:#475569 !important; }
+    .ai-dot-green { width:10px !important; height:10px !important; border-radius:50% !important; background:#16a34a !important; display:inline-block !important; }
+
+    .ai-mid-grid { display:grid !important; grid-template-columns:1.45fr 1fr !important; gap:18px !important; margin-bottom:20px !important; }
+    @media (max-width: 1024px) { .ai-mid-grid { grid-template-columns:1fr !important; } }
+    .ai-panel { background:#ffffff !important; border:1px solid #e2e8f0 !important; border-radius:14px !important; padding:20px 22px !important; box-shadow:0 2px 10px rgba(15,23,42,0.04) !important; }
+    .ai-panel-title { font-size:16.5px !important; font-weight:700 !important; color:#0f172a !important; margin:0 0 10px 0 !important; }
+    .ai-chart-legend { display:flex !important; align-items:center !important; justify-content:center !important; gap:8px !important; font-size:12px !important; font-weight:600 !important; color:#334155 !important; margin-bottom:8px !important; }
+    .ai-legend-swatch { width:28px !important; height:11px !important; border-radius:3px !important; background:#2a9d8f !important; display:inline-block !important; }
+
+    .ai-prio-list { display:flex !important; flex-direction:column !important; gap:14px !important; margin-top:14px !important; }
+    .ai-prio-item { display:flex !important; justify-content:space-between !important; align-items:center !important; gap:12px !important; padding:12px 14px !important; background:#f8fafc !important; border-radius:10px !important; border:1px solid #f1f5f9 !important; border-left-width:4px !important; }
+    .ai-prio-text { font-size:13px !important; line-height:1.45 !important; color:#1e293b !important; }
+    .ai-prio-text strong { display:block !important; color:#0f172a !important; font-weight:700 !important; margin-bottom:2px !important; }
+    .ai-btn-detail { background:#ffffff !important; color:#1e293b !important; border:1px solid #cbd5e1 !important; border-radius:7px !important; padding:6px 12px !important; font-size:12px !important; font-weight:600 !important; text-decoration:none !important; white-space:nowrap !important; flex-shrink:0 !important; }
+    .ai-btn-detail:hover { background:#f1f5f9 !important; color:#0f172a !important; }
+
+    .ai-table-card { background:#ffffff !important; border:1px solid #e2e8f0 !important; border-radius:14px !important; overflow:hidden !important; box-shadow:0 2px 10px rgba(15,23,42,0.04) !important; }
+    .ai-table { width:100% !important; border-collapse:collapse !important; font-size:13.5px !important; text-align:left !important; margin:0 !important; }
+    .ai-table th { background:#f8fafc !important; color:#1e293b !important; font-weight:700 !important; padding:14px 20px !important; border-bottom:1px solid #e2e8f0 !important; }
+    .ai-table td { padding:13px 20px !important; border-bottom:1px solid #f1f5f9 !important; color:#0f172a !important; vertical-align:middle !important; }
+    .ai-table tr:last-child td { border-bottom:none !important; }
+    .ai-table tr:hover td { background:#f8fafc !important; }
+
+    .ai-user-cell { display:flex !important; align-items:center !important; gap:10px !important; font-weight:600 !important; }
+    .ai-avatar { width:32px !important; height:32px !important; border-radius:50% !important; background:#e0f2fe !important; color:#0369a1 !important; font-weight:700 !important; font-size:13px !important; display:inline-flex !important; align-items:center !important; justify-content:center !important; overflow:hidden !important; flex-shrink:0 !important; }
+    .ai-avatar img { width:100% !important; height:100% !important; object-fit:cover !important; }
+    .ai-badge-aktif { display:inline-block !important; background:#dcfce7 !important; color:#15803d !important; padding:4px 12px !important; border-radius:999px !important; font-size:12px !important; font-weight:600 !important; }
+    .ai-badge-tinjau { display:inline-block !important; background:#fef3c7 !important; color:#b45309 !important; padding:4px 12px !important; border-radius:999px !important; font-size:12px !important; font-weight:600 !important; }
+    .ai-btn-apply { background:#eff6ff !important; color:#1d4ed8 !important; border:1px solid #93c5fd !important; border-radius:7px !important; padding:6px 16px !important; font-size:12.5px !important; font-weight:600 !important; cursor:pointer !important; transition:all .15s ease !important; }
+    .ai-btn-apply:hover { background:#dbeafe !important; }
+    .ai-btn-apply.applied { background:#dcfce7 !important; color:#15803d !important; border-color:#86efac !important; }
+</style>
+
+<div class="ai-wrap">
+    @if(session('success'))
+        <div style="background:#dcfce7;color:#166534;padding:10px 14px;border-radius:9px;margin-bottom:16px;font-size:13px;font-weight:600;">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    <div class="ai-head">
+        <div>
+            <h2 class="ai-title">Monitoring &amp; Analisis Panen TBS</h2>
+            <p class="ai-sub">Pantau estimasi produksi, tren kesehatan kebun, dan rekomendasi jadwal panen mitra petani.</p>
+        </div>
+        <a href="{{ route('admin.panen.create') }}" class="ai-btn-catat">+ Catat Panen TBS</a>
+    </div>
+
+    <div class="ai-kpi-grid">
+        <div class="ai-kpi-card">
+            <div class="ai-kpi-icon blue">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+                </svg>
+            </div>
+            <div>
+                <div class="ai-kpi-label">Skor Kesehatan Rata-rata</div>
+                <div class="ai-kpi-val-row">
+                    <span class="ai-kpi-num">84%</span>
+                    <span class="ai-kpi-note">(Sangat Baik)</span>
+                    <span class="ai-dot-green"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="ai-kpi-card">
+            <div class="ai-kpi-icon green">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/>
+                    <path d="M6 12h.01M18 12h.01"/>
+                </svg>
+            </div>
+            <div>
+                <div class="ai-kpi-label">Estimasi Panen Minggu Ini</div>
+                <div class="ai-kpi-val-row">
+                    <span class="ai-kpi-num">{{ number_format($estimasiMingguIni, 0, ',', '.') }} kg</span>
+                    <span style="display:inline-flex;align-items:center;background:#ecfdf5;padding:3px 7px;border-radius:6px;">
+                        <svg width="34" height="14" viewBox="0 0 36 14" fill="none">
+                            <path d="M2 12 L10 7 L17 9 L25 3 L34 2" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="ai-kpi-card">
+            <div class="ai-kpi-icon amber">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+            </div>
+            <div>
+                <div class="ai-kpi-label">Kebutuhan Intervensi</div>
+                <div class="ai-kpi-val-row">
+                    <span class="ai-kpi-num">{{ max(2, $rekomList->count()) }} Kebun</span>
+                    <span class="ai-kpi-note">(Perlu Perhatian)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="ai-mid-grid">
+        <div class="ai-panel">
+            <h3 class="ai-panel-title">Tren Kesehatan Vegetasi</h3>
+            <div class="ai-chart-legend">
+                <span class="ai-legend-swatch"></span>
+                <span>Indeks NDVI Kebun</span>
+            </div>
+            <div style="width:100%;overflow-x:auto;">
+                <svg viewBox="0 0 540 215" width="100%" height="215" style="display:block;">
+                    <defs>
+                        <linearGradient id="ndviGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#2a9d8f" stop-opacity="0.34"/>
+                            <stop offset="100%" stop-color="#2a9d8f" stop-opacity="0.02"/>
+                        </linearGradient>
+                    </defs>
+                    @php
+                        $yTicks = [
+                            ['val' => 160, 'y' => 22], ['val' => 140, 'y' => 52], ['val' => 120, 'y' => 82],
+                            ['val' => 100, 'y' => 112], ['val' => 80,  'y' => 142], ['val' => 60,  'y' => 172],
+                        ];
+                        $months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Okt','Nov','Dec'];
+                        $pts = [
+                            [46, 158], [88, 122], [130, 136], [172, 102], [214, 68], [256, 84],
+                            [298, 74], [340, 94],  [382, 38],  [424, 68],  [466, 51], [508, 36]
+                        ];
+                    @endphp
+                    @foreach($yTicks as $t)
+                        <line x1="46" y1="{{ $t['y'] }}" x2="516" y2="{{ $t['y'] }}" stroke="#e2e8f0" stroke-width="1"/>
+                        <text x="36" y="{{ $t['y'] + 4 }}" text-anchor="end" font-size="11" fill="#64748b" font-family="Inter,sans-serif">{{ $t['val'] }}</text>
+                    @endforeach
+                    @foreach($months as $i => $m)
+                        @php $mx = 46 + ($i * 42); @endphp
+                        <line x1="{{ $mx }}" y1="22" x2="{{ $mx }}" y2="172" stroke="#f1f5f9" stroke-width="1"/>
+                        <text x="{{ $mx }}" y="192" text-anchor="middle" font-size="11" fill="#475569" font-family="Inter,sans-serif">{{ $m }}</text>
+                    @endforeach
+                    <path d="M 46,158 C 67,138 72,122 88,122 C 104,122 114,136 130,136 C 146,136 156,112 172,102 C 188,92 198,68 214,68 C 230,68 240,84 256,84 C 272,84 282,74 298,74 C 314,74 324,94 340,94 C 356,94 366,38 382,38 C 398,38 408,68 424,68 C 440,68 450,56 466,51 C 482,46 494,40 508,36 L 508,172 L 46,172 Z" fill="url(#ndviGrad)"/>
+                    <path d="M 46,158 C 67,138 72,122 88,122 C 104,122 114,136 130,136 C 146,136 156,112 172,102 C 188,92 198,68 214,68 C 230,68 240,84 256,84 C 272,84 282,74 298,74 C 314,74 324,94 340,94 C 356,94 366,38 382,38 C 398,38 408,68 424,68 C 440,68 450,56 466,51 C 482,46 494,40 508,36" fill="none" stroke="#2a9d8f" stroke-width="2.8" stroke-linecap="round"/>
+                    @foreach($pts as $pt)
+                        <circle cx="{{ $pt[0] }}" cy="{{ $pt[1] }}" r="3.6" fill="#2a9d8f" stroke="#ffffff" stroke-width="1.4"/>
+                    @endforeach
+                </svg>
+            </div>
+        </div>
+
+        <div class="ai-panel">
+            <h3 class="ai-panel-title">Rekomendasi Prioritas</h3>
+            <div class="ai-prio-list">
+                @foreach($rekomList as $rk)
+                    <div class="ai-prio-item" style="border-left-color: {{ $rk->border }} !important;">
+                        <div class="ai-prio-text">
+                            <strong>{{ $rk->title }}</strong>
+                            <span>{{ $rk->desc }}</span>
+                        </div>
+                        <a href="{{ $rk->url }}" class="ai-btn-detail">Lihat Detail</a>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+
+    <div class="ai-table-card">
+        <table class="ai-table">
+            <thead>
+                <tr>
+                    <th>ID Lahan</th>
+                    <th>Nama Petani</th>
+                    <th>Status AI</th>
+                    <th style="text-align:center;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($aiRows as $row)
+                    <tr>
+                        <td style="font-weight:700;color:#1e293b;">{{ $row->kode }}</td>
+                        <td>
+                            <div class="ai-user-cell">
+                                <div class="ai-avatar">
+                                    @if($row->foto)
+                                        <img src="{{ asset('storage/' . $row->foto) }}" alt="{{ $row->nama }}">
+                                    @else
+                                        {{ strtoupper(substr($row->nama, 0, 1)) }}
+                                    @endif
+                                </div>
+                                <span>{{ $row->nama }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            @if($row->aktif)
+                                <span class="ai-badge-aktif">Aktif</span>
+                            @else
+                                <span class="ai-badge-tinjau">{{ $row->status }}</span>
+                            @endif
+                        </td>
+                        <td style="text-align:center;">
+                            <button type="button" class="ai-btn-apply" onclick="terapkanAi(this, '{{ $row->nama }}')">Terapkan</button>
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function terapkanAi(btn, namaPetani) {
+        if (btn.classList.contains('applied')) return;
+        btn.classList.add('applied');
+        btn.textContent = '✓ Diterapkan';
+        const toast = document.createElement('div');
+        toast.textContent = 'Rekomendasi AI berhasil diterapkan untuk lahan ' + namaPetani + '.';
+        toast.style.cssText = 'position:fixed;bottom:22px;right:22px;background:#0f172a;color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 8px 20px rgba(0,0,0,.2);z-index:9999;';
+        document.body.appendChild(toast);
+        setTimeout(function() { toast.remove(); }, 3000);
+    }
 </script>
+</div>
+</div>
 </body>
 </html>
->>>>>>> origin/bagian-admin

@@ -40,6 +40,7 @@
             <h6>Data Akun</h6>
             <form method="POST" action="{{ route('petani.profil.update') }}" class="row g-3">
                 @csrf
+    @method('PUT')
                 <div class="col-md-6"><label class="form-label">Nama</label><input type="text" name="name" value="{{ old('name', $user->name) }}" class="form-control" required></div>
                 <div class="col-md-6"><label class="form-label">Email</label><input type="email" name="email" value="{{ old('email', $user->email) }}" class="form-control" required></div>
                 <div class="col-md-6"><label class="form-label">No. HP</label><input type="text" name="no_hp" value="{{ old('no_hp', ($petani && $petani->no_hp !== '-') ? $petani->no_hp : '') }}" class="form-control" maxlength="20"></div>

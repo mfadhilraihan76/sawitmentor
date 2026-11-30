@@ -142,13 +142,13 @@
         <a href="/petani" class="nav-link-custom">
             <i class="bi bi-person"></i> Petani
         </a>
-        <a href="/kebun" class="nav-link-custom">
+        <a href="{{ route('admin.kebun.index') }}" class="nav-link-custom">
             <i class="bi bi-diagram-3"></i> Kebun
         </a>
-        <a href="/panen" class="nav-link-custom">
+        <a href="{{ route('admin.panen.index') }}" class="nav-link-custom">
             <i class="bi bi-basket"></i> Panen
         </a>
-        <a href="/harga-tbs" class="nav-link-custom ">
+        <a href="{{ route('admin.harga-tbs.index') }}" class="nav-link-custom ">
             <i class="bi bi-cash-coin"></i> Harga TBS
         </a>
 <a href="{{ route('history.index') }}" class="nav-link-custom ">

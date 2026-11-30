@@ -1,4 +1,4 @@
-﻿@extends('layouts/contentNavbarLayout')
+@extends('layouts/contentNavbarLayout')
 @section('title', 'Dashboard - SawitMentor')
 
 @section('content')
@@ -182,9 +182,9 @@
     </div>
     <div class="d-flex flex-wrap gap-2">
         <a href="{{ url('/petani') }}" class="btn btn-quick">Petani</a>
-        <a href="{{ url('/kebun') }}" class="btn btn-quick">Kebun</a>
-        <a href="{{ url('/panen') }}" class="btn btn-quick">Panen</a>
-        <a href="{{ url('/harga-tbs') }}" class="btn btn-tbs">Harga TBS</a>
+        <a href="{{ route('admin.kebun.index') }}" class="btn btn-quick">Kebun</a>
+        <a href="{{ route('admin.panen.index') }}" class="btn btn-quick">Panen</a>
+        <a href="{{ route('admin.harga-tbs.index') }}" class="btn btn-tbs">Harga TBS</a>
 <a href="{{ route('history.index') }}" class="btn btn-tbs">History</a>
     </div>
 </div>

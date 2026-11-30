@@ -1,5 +1,5 @@
 @extends('layouts.sawit_top')
-@section('title', 'Dashboard Saya')
+@section('title', 'Dashboard')
 @section('warna', '#1f8f4e')
 
 @section('content')
@@ -329,3 +329,5 @@
 })();
 </script>
 @endpush
+
+<script src="/js/slider-besar.js?v=9"></script>

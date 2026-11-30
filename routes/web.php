@@ -100,3 +100,38 @@ Route::middleware(['auth'])->group(function () {
 
 require __DIR__.'/admin.php';
 require __DIR__.'/petani.php';
+
+Route::middleware(['web', 'auth'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('petani', \App\Http\Controllers\PetaniController::class);
+});
+
+
+Route::middleware(['web', 'auth'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('petani', \App\Http\Controllers\PetaniController::class);
+});
+
+Route::middleware(['web', 'auth'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('kebun', \App\Http\Controllers\KebunController::class);
+});
+
+Route::middleware(['web', 'auth'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('panen', Panel\PanenController::class);
+});
+
+Route::middleware(['web', 'auth'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('panen', Panel\PanenController::class);
+});
+
+Route::middleware(['web', 'auth'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('panen', \App\Http\Controllers\PanenController::class);
+});
+
+Route::middleware(['web', 'auth', \App\Http\Middleware\RoleMiddleware::class . ':admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('harga-tbs', \App\Http\Controllers\HargaTbsController::class);
+});
+
+// FIX-POST-PROFIL
+Route::post('petani/profil', '\App\Http\Controllers\PetaniAksiController@profilUpdate')->middleware(['auth', \App\Http\Middleware\RoleMiddleware::class.':petani', \App\Http\Middleware\PastikanProfilPetani::class]);
+
+// SLIDER-DATA
+Route::middleware('auth')->get('/petani/slider-data', \App\Http\Controllers\SliderDataController::class)->name('petani.slider-data');

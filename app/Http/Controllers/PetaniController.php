@@ -15,29 +15,29 @@ class PetaniController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('petani.index', compact('petani'));
+        return view('admin.petani.index', compact('petani'));
     }
 
     public function create()
     {
-        return view('petani.create');
+        return view('admin.petani.create');
     }
 
     public function store(Request $request)
     {
         Petani::create($this->validated($request));
-        return redirect()->route('petani.index')->with('success', 'Data petani berhasil ditambahkan.');
+        return redirect()->route('admin.petani.index')->with('success', 'Data petani berhasil ditambahkan.');
     }
 
     public function edit(Petani $petani)
     {
-        return view('petani.edit', compact('petani'));
+        return view('admin.petani.edit', compact('petani'));
     }
 
     public function update(Request $request, Petani $petani)
     {
         $petani->update($this->validated($request));
-        return redirect()->route('petani.index')->with('success', 'Data petani berhasil diperbarui.');
+        return redirect()->route('admin.petani.index')->with('success', 'Data petani berhasil diperbarui.');
     }
 
     public function destroy(Petani $petani)
@@ -46,7 +46,7 @@ class PetaniController extends Controller
             return back()->with('error', 'Petani tidak dapat dihapus karena masih memiliki data kebun.');
         }
         $petani->delete();
-        return redirect()->route('petani.index')->with('success', 'Data petani berhasil dihapus.');
+        return redirect()->route('admin.petani.index')->with('success', 'Data petani berhasil dihapus.');
     }
 
     private function validated(Request $request): array
@@ -56,5 +56,11 @@ class PetaniController extends Controller
             'alamat' => 'required|string',
             'no_hp'  => 'required|string|max:20',
         ]);
+    }
+
+    public function show($id)
+    {
+        $petani = \App\Models\Petani::findOrFail($id);
+        return view('admin.petani.show', compact('petani'));
     }
 }

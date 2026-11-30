@@ -80,7 +80,7 @@ class KebunController extends Controller
         $totalPohon = $kebuns->sum('jumlah_pohon');
         $avgProd = $totalKebun > 0 ? round($kebuns->avg('produktivitas')) : 0;
 
-        return view('kebun.index', compact('kebuns', 'totalKebun', 'totalLuas', 'totalPohon', 'avgProd'));
+        return view('admin.kebun.index', compact('kebuns', 'totalKebun', 'totalLuas', 'totalPohon', 'avgProd'));
     }
 
     public function store(Request $request)
@@ -152,13 +152,19 @@ class KebunController extends Controller
             'updated_at' => now(),
         ]);
 
-        return redirect()->route('kebun.index')->with('success', 'Data kebun berhasil diperbarui!');
+        return redirect()->route('admin.kebun.index')->with('success', 'Data kebun berhasil diperbarui!');
     }
 
     public function destroy($id)
     {
         $this->pastikanTabelSiap();
         DB::table('kebun_blocks')->where('id', $id)->delete();
-        return redirect()->route('kebun.index')->with('success', 'Data kebun berhasil dihapus!');
+        return redirect()->route('admin.kebun.index')->with('success', 'Data kebun berhasil dihapus!');
+    }
+
+    public function show($id)
+    {
+        $kebun = \App\Models\Kebun::findOrFail($id);
+        return view('admin.kebun.show', compact('kebun'));
     }
 }

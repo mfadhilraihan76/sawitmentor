@@ -20,6 +20,6 @@
     <input type="number" step="0.01" min="0.01" name="luas_lahan" class="form-control" value="{{ old('luas_lahan', $kebun->luas_lahan ?? '') }}" required>
 </div>
 <div class="d-flex justify-content-between">
-    <a href="{{ route('kebun.index') }}" class="btn btn-outline-secondary">Batal</a>
+    <a href="{{ route('admin.kebun.index') }}" class="btn btn-outline-secondary">Batal</a>
     <button class="btn btn-success">Simpan</button>
 </div>

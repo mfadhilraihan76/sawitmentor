@@ -1,5 +1,4 @@
 @php
-use Illuminate\Support\Facades\Route;
 @endphp
 <aside id="layout-menu" class="layout-menu menu-vertical menu">
 

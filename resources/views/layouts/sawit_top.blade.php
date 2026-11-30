@@ -174,5 +174,6 @@ window.toast = function (pesan, warna) {
 })();
 </script>
 @stack('scripts')
+<script src="/js/kebun-grid.js?v=1"></script>
 </body>
 </html>
