@@ -23,11 +23,7 @@
             position: fixed; top: 0; left: 0; padding: 20px 16px;
             display: flex; flex-direction: column; z-index: 1000;
         }
-        .brand-box {
-            background: #ffffff; border-radius: 14px; padding: 12px 16px;
-            display: flex; align-items: center; gap: 10px; margin-bottom: 26px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        }
+        .brand-box { background: transparent; border-radius: 0; padding: 8px 6px 20px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; box-shadow: none; border-bottom: 1px solid rgba(255,255,255,0.08); } .brand-box img { width: 100% !important; max-width: 215px !important; height: auto !important; filter: drop-shadow(0 3px 10px rgba(0,0,0,0.35)); } 
         .brand-icon {
             width: 32px; height: 32px; border-radius: 8px; background: #e0f2fe; color: #0284c7;
             display: flex; align-items: center; justify-content: center; font-size: 18px;
@@ -125,8 +121,8 @@
 <body>
 
     <aside class="sidebar">
-        <div class="brand-box" style="padding: 10px 12px; justify-content: center;">
-            <img src="{{ asset('images/logo-sawitmentor.png') }}" alt="SawitMentor" style="max-width: 100%; height: 38px; object-fit: contain;">
+        <div class="brand-box">
+            <img src="{{ asset('images/logo-sawitmentor-transparan.png') . '?v=3' }}" alt="SawitMentor" style="max-width: 100%; height: 38px; object-fit: contain;">
         </div>
 
         
@@ -137,7 +133,6 @@
             <i class="bi bi-house-door"></i> Dashboard
         </a>
 
-        <div class="menu-label">DATA MASTER</div>
 
         <a href="/petani" class="nav-link-custom">
             <i class="bi bi-person"></i> Petani
@@ -158,7 +153,7 @@
 
     <div class="main-wrapper">
         <div class="topbar">
-            <span class="role-badge">ADMIN</span>
+            <span></span>
             </span></a>
                     
                 </div>

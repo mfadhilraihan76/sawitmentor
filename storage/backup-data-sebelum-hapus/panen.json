@@ -1,0 +1,15 @@
+[
+    {
+        "id": 1,
+        "kebun_id": 1,
+        "harga_tbs_id": 1,
+        "tanggal_panen": "2026-11-10",
+        "berat_kg": "1250.00",
+        "total_pendapatan": "3125000.00",
+        "created_at": "2026-11-18 13:51:08",
+        "updated_at": "2026-11-18 13:51:08",
+        "petani_id": 1,
+        "harga_per_kg": "2500.00",
+        "deleted_at": null
+    }
+]

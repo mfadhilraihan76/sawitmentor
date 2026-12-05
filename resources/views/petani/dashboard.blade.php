@@ -100,7 +100,7 @@
         (function () {
             var lama = null;
             function rp(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
-            HargaLive.mulai('{{ route('harga-tbs.index') }}', function (d) {
+            HargaLive.mulai('{{ route('petani.harga.data') }}', function (d) {
                 if (!d) { document.getElementById('dhWaktu').textContent = 'gagal memuat'; return; }
                 document.getElementById('dhWaktu').textContent = d.waktu;
                 if (!d.sekarang) { document.getElementById('dhHarga').textContent = 'Rp --'; document.getElementById('dhRentang').textContent = 'Menunggu data harga'; return; }

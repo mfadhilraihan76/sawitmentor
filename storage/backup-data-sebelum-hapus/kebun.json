@@ -1,0 +1,38 @@
+[
+    {
+        "id": 1,
+        "petani_id": 1,
+        "nama_kebun": "Kebun Sawit Makmur",
+        "lokasi": "Tambang, Kampar",
+        "luas_lahan": "4.50",
+        "created_at": "2026-11-18 13:51:08",
+        "updated_at": "2026-11-18 13:51:08",
+        "deleted_at": null,
+        "latitude": null,
+        "longitude": null
+    },
+    {
+        "id": 2,
+        "petani_id": 2,
+        "nama_kebun": "Kebun Harapan",
+        "lokasi": "Kualu, Kampar",
+        "luas_lahan": "2.00",
+        "created_at": "2026-11-18 13:51:08",
+        "updated_at": "2026-11-18 13:51:08",
+        "deleted_at": null,
+        "latitude": null,
+        "longitude": null
+    },
+    {
+        "id": 3,
+        "petani_id": 4,
+        "nama_kebun": "Kebun 1",
+        "lokasi": "SIak",
+        "luas_lahan": "22.99",
+        "created_at": "2026-11-30 19:03:21",
+        "updated_at": "2026-11-30 19:03:21",
+        "deleted_at": null,
+        "latitude": "0.6770768",
+        "longitude": "101.3976288"
+    }
+]

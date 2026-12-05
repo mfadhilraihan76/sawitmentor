@@ -24,11 +24,7 @@
             position: fixed; top: 0; left: 0; padding: 20px 16px;
             display: flex; flex-direction: column; z-index: 1000;
         }
-        .brand-box {
-            background: #ffffff; border-radius: 14px; padding: 10px 12px;
-            display: flex; align-items: center; justify-content: center; margin-bottom: 26px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        }
+        .brand-box { background: transparent; border-radius: 0; padding: 8px 6px 20px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; box-shadow: none; border-bottom: 1px solid rgba(255,255,255,0.08); } .brand-box img { width: 100% !important; max-width: 215px !important; height: auto !important; filter: drop-shadow(0 3px 10px rgba(0,0,0,0.35)); } 
         .menu-label {
             font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #38bdf8;
             text-transform: uppercase; margin: 18px 12px 10px;
@@ -144,6 +140,23 @@
         .badge-ok { background: #dcfce7; color: #15803d; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
         .badge-wait { background: #fef3c7; color: #b45309; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
     </style>
+<style id="user-menu-css">
+    .user-menu { position: relative; }
+    .user-menu > summary { list-style: none; cursor: pointer; user-select: none; }
+    .user-menu > summary::-webkit-details-marker { display: none; }
+    .user-menu > summary:hover { border-color: #bae6fd; background: #f0f9ff; }
+    .um-caret { font-size: 11px; color: #64748b; transition: transform .15s; }
+    .user-menu[open] .um-caret { transform: rotate(180deg); }
+    .um-panel { position: absolute; right: 0; top: calc(100% + 8px); min-width: 235px; background: #fff; border: 1px solid #e2e8f0;
+                border-radius: 14px; box-shadow: 0 12px 32px rgba(15,23,42,.12); padding: 6px; z-index: 1000; }
+    .um-head { padding: 10px 12px 8px; border-bottom: 1px solid #f1f5f9; margin-bottom: 6px; }
+    .um-name { font-weight: 700; font-size: 13.5px; color: #0f172a; }
+    .um-role { font-size: 11px; font-weight: 600; color: #0284c7; margin-top: 2px; }
+    .um-item { display: flex; align-items: center; gap: 9px; width: 100%; padding: 9px 12px; border: 0; background: transparent;
+               border-radius: 9px; font-size: 13px; font-weight: 600; color: #334155; text-decoration: none; text-align: left; cursor: pointer; }
+    .um-item:hover { background: #f0f9ff; color: #0284c7; }
+    .um-danger:hover { background: #fee2e2; color: #dc2626; }
+</style>
 </head>
 <body>
     @php
@@ -177,8 +190,8 @@ use Illuminate\Support\Facades\Schema;
     <!-- SIDEBAR -->
     <aside class="sidebar">
         <div class="brand-box">
-            @if(file_exists(public_path('images/logo-sawitmentor.png')))
-                <img src="{{ asset('images/logo-sawitmentor.png') }}" alt="SawitMentor" style="max-width: 100%; height: 38px; object-fit: contain;">
+            @if(file_exists(public_path('images/logo-sawitmentor-transparan.png')))
+                <img src="{{ asset('images/logo-sawitmentor-transparan.png') . '?v=3' }}" alt="SawitMentor" style="max-width: 100%; height: 38px; object-fit: contain;">
             @else
                 <span style="font-weight:800; font-size:17px; color:#091e36;"><i class="bi bi-tree-fill text-primary me-1"></i> SawitMentor</span>
             @endif
@@ -188,7 +201,6 @@ use Illuminate\Support\Facades\Schema;
             <i class="bi bi-house-door-fill"></i> Dashboard
         </a>
 
-        <div class="menu-label">DATA MASTER</div>
 
         <a href="{{ route('admin.petani.index') }}" class="nav-link-custom">
             <i class="bi bi-person"></i> Petani
@@ -202,54 +214,46 @@ use Illuminate\Support\Facades\Schema;
                 <a href="{{ route('admin.harga-tbs.index') }}" class="nav-link-custom">
             <i class="bi bi-cash-coin"></i> Harga TBS
         </a>
-<div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1);">
-            <div style="background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 12px; display: flex; align-items: center; gap: 11px;">
-                <div style="width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, #38bdf8, #0284c7); color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; flex-shrink: 0;">
-                    {{ strtoupper(substr(auth()->user()->name ?? 'L', 0, 1)) }}
-                </div>
-                <div style="overflow: hidden; flex: 1;">
-                    <div style="color: #ffffff; font-weight: 700; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                        {{ auth()->user()->name ?? 'liska' }}
-                    </div>
-                    <div style="color: #38bdf8; font-size: 11px; font-weight: 600;">
-                        <i class="bi bi-patch-check-fill me-1"></i>Administrator
-                    </div>
-                </div>
-            </div>
-        </div>
+
     </aside>
 
     <!-- MAIN CONTENT -->
     <div class="main-wrapper">
         <!-- Sticky Topbar -->
         <div class="topbar">
-            <span class="role-badge">ADMIN</span>
+            <span></span>
             <div class="user-area">
-                <div class="user-pill">
-                    <div class="avatar-circle">{{ strtoupper(substr(auth()->user()->name ?? 'L', 0, 1)) }}</div>
-                    <span>{{ auth()->user()->name ?? 'liska' }}</span>
-                </div>
-                <form action="{{ route('logout') }}" method="POST" class="m-0">
-                    @csrf
-                    <button type="submit" class="btn-logout">
-                        <i class="bi bi-box-arrow-right"></i> Logout
-                    </button>
-                </form>
+                <details class="user-menu">
+                    <summary class="user-pill">
+                        <div class="avatar-circle">{{ strtoupper(substr(auth()->user()->name ?? 'L', 0, 1)) }}</div>
+                        <span>{{ auth()->user()->name ?? 'liska' }}</span>
+                        <i class="bi bi-chevron-down um-caret"></i>
+                    </summary>
+                    <div class="um-panel">
+                        <div class="um-head">
+                            <div class="um-name">{{ auth()->user()->name ?? 'liska' }}</div>
+                            <div class="um-role"><i class="bi bi-patch-check-fill"></i> {{ strtolower(auth()->user()->role ?? '') === 'admin' ? 'Administrator' : 'Petani' }}</div>
+                        </div>
+                        <a class="um-item" href="{{ route('profile.index') }}"><i class="bi bi-person-gear"></i> Profil &amp; pengaturan</a>
+                        <form action="{{ route('logout') }}" method="POST" class="m-0">
+                            @csrf
+                            <button type="submit" class="um-item um-danger"><i class="bi bi-box-arrow-right"></i> Logout</button>
+                        </form>
+                    </div>
+                </details>
             </div>
         </div>
 
         <!-- Welcome Header Card -->
         <div class="welcome-card">
             <div>
-                <div class="exec-tag"><i class="bi bi-bar-chart-fill"></i> SAWITMENTOR EXECUTIVE ANALYTICS</div>
                 <div class="d-flex align-items-center gap-2 mb-1">
                     <h1 style="font-size:25px; font-weight:800; color:#091e36; margin:0; letter-spacing:-0.5px;">Dashboard SawitMentor</h1>
-                    <span class="badge bg-info text-dark fw-bold" style="font-size:11px;">ADMIN</span>
                 </div>
                 <p class="text-muted m-0" style="font-size:13.5px;">Pusat kendali produksi panen, harga TBS, dan kemitraan kebun kelapa sawit.</p>
             </div>
             <div class="date-box">
-                <div style="font-size:11px; font-weight:800; color:#16a34a;"><i class="bi bi-circle-fill me-1" style="font-size:7px;"></i> SISTEM AKTIF • REAL-TIME</div>
+                <div style="font-size:11px; font-weight:800; color:#16a34a;"><i class="bi bi-circle-fill me-1" style="font-size:7px;"></i> SISTEM AKTIF • WAKTU NYATA</div>
                 <div style="font-size:13.5px; font-weight:700; color:#091e36;">{{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}</div>
             </div>
         </div>
@@ -257,10 +261,9 @@ use Illuminate\Support\Facades\Schema;
         <!-- Navy Action Banner -->
         <div class="action-banner">
             <div>
-                <div style="font-size:11px; font-weight:800; color:#7dd3fc; letter-spacing:0.06em; margin-bottom:6px;">PENCATATAN PANEN REAL-TIME</div>
+                <div style="font-size:11px; font-weight:800; color:#7dd3fc; letter-spacing:0.06em; margin-bottom:6px;">PENCATATAN PANEN WAKTU NYATA</div>
                 <h2 style="font-size:22px; font-weight:800; margin:0 0 6px;">Catat Hasil Panen TBS Hari Ini</h2>
                 <p style="font-size:13px; color:#cbd5e1; margin:0 0 16px; max-width:520px;">Input berat timbangan tandan buah segar dari setiap blok kebun petani untuk menghitung akumulasi produksi dan pendapatan secara otomatis.</p>
-                <a href="{{ route('admin.panen.index') }}" class="btn-cyan">+ Tambah Data Panen <i class="bi bi-arrow-right"></i></a>
             </div>
             <div class="glass-summary">
                 <div style="font-size:11px; font-weight:700; color:#7dd3fc; letter-spacing:0.05em;">RINGKASAN PANEN</div>
@@ -405,6 +408,13 @@ use Illuminate\Support\Facades\Schema;
             </div>
         </div>
     </div>
+<script id="user-menu-js">
+    document.addEventListener('click', function (e) {
+        document.querySelectorAll('details.user-menu[open]').forEach(function (d) {
+            if (!d.contains(e.target)) d.removeAttribute('open');
+        });
+    });
+</script>
 </body>
 </html>
 

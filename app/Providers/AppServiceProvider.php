@@ -19,6 +19,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        app()->setLocale('id');
+        \Carbon\Carbon::setLocale('id');
         // PETA-KEBUN: simpan latitude/longitude dari form kebun petani
         \App\Models\Kebun::saving(function ($k) {
             $r = request();
