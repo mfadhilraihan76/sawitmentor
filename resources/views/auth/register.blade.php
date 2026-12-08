@@ -38,13 +38,7 @@
                     <label class="form-label">Ulangi Password</label>
                     <input type="password" name="password_confirmation" class="form-control" required>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label">Role</label>
-                    <select name="role" class="form-select" required>
-                        <option value="petani" @selected(old('role') === 'petani')>Petani</option>
-                        <option value="admin" @selected(old('role') === 'admin')>Admin</option>
-                    </select>
-                </div>
+                <input type="hidden" name="role" value="petani">
                 <button class="btn btn-primary w-100">Daftar</button>
             </form>
             <p class="text-center mt-3 mb-0">Sudah punya akun? <a href="{{ route('login') }}">Login</a></p>
